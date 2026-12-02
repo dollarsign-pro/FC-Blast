@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10130f">
+  <title>Touchline — FC Mobile Community</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10130f;
+      --panel: #181c17;
+      --panel-soft: #1d221c;
+      --line: #2a3028;
+      --text: #f3f5ef;
+      --muted: #929b8d;
+      --lime: #c8fa57;
+      --lime-dark: #9edb32;
+      --orange: #ff9a55;
+      --blue: #79baff;
+      --radius: 18px;
+      --event-accent: #c8fa57;
+      --event-secondary: #79baff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      --lime: var(--event-accent);
+      --blue: var(--event-secondary);
+      background:
+        radial-gradient(ellipse at 70% -30%, rgba(119, 157, 65, .12), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body[data-event] { background: var(--event-wallpaper); }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .app { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 4;
+      display: flex;
+      width: 238px;
+      flex-direction: column;
+      padding: 27px 17px 18px;
+      border-right: 1px solid var(--line);
+      background: rgba(16, 19, 15, .95);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 34px; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--lime);
+      color: #141810;
+      font-size: 15px;
+      font-weight: 950;
+      transform: skew(-7deg);
+    }
+    .brand-name { font-size: 19px; font-weight: 850; letter-spacing: -.8px; }
+    .brand-name span { color: var(--lime); }
+    .community-tag {
+      display: block;
+      margin-top: 1px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .nav-label { padding: 0 11px 9px; color: #697165; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
+    .nav { display: grid; gap: 5px; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 43px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      color: #a4ac9f;
+      font-size: 13px;
+      font-weight: 600;
+      transition: .18s ease;
+    }
+    .nav-link:hover, .nav-link.active { border-color: #30392a; background: #1c2318; color: var(--lime); }
+    .nav-icon { display: grid; width: 20px; place-items: center; font-size: 16px; }
+    .nav-count { margin-left: auto; color: #788172; font-size: 11px; }
+    .sidebar-bottom { margin-top: auto; }
+    .online-card { padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, #1d2419, #171b16); }
+    .online-top { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px #c8fa5780; }
+    .online-card p { margin: 7px 0 12px; color: var(--muted); font-size: 11px; }
+    .avatar-stack { display: flex; align-items: center; }
+    .avatar-stack .avatar { margin-left: -6px; border: 2px solid #1b2019; }
+    .avatar-stack .avatar:first-child { margin-left: 0; }
+
+    .main { width: calc(100% - 238px); margin-left: 238px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      display: flex;
+      height: 73px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 38px;
+      border-bottom: 1px solid rgba(42, 48, 40, .78);
+      background: rgba(16, 19, 15, .87);
+      backdrop-filter: blur(14px);
+    }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb b { color: var(--text); font-weight: 650; }
+    .top-actions { display: flex; align-items: center; gap: 13px; }
+    .search {
+      display: flex;
+      width: 220px;
+      height: 37px;
+      align-items: center;
+      gap: 9px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #171b16;
+      color: var(--muted);
+    }
+    .search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 12px; }
+    .search input::placeholder { color: #737c6f; }
+    .icon-button {
+      display: grid;
+      width: 37px;
+      height: 37px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #171b16;
+      cursor: pointer;
+    }
+    .icon-button:hover { border-color: #53633e; color: var(--lime); }
+    .beat-menu { position: relative; flex: 0 0 auto; }
+    .beat-menu > summary { list-style: none; cursor: pointer; }
+    .beat-menu > summary::-webkit-details-marker { display: none; }
+    .beat-menu[open] > summary { border-color: #53633e; color: var(--lime); }
+    .beat-player-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 7; display: grid; width: min(270px, calc(100vw - 24px)); gap: 10px; padding: 14px; border: 1px solid #3b4632; border-radius: 13px; background: #171b16; box-shadow: 0 16px 40px #0009; }
+    .beat-player-title { font-size: 11px; font-weight: 800; }
+    .beat-player-copy, .beat-player-status { margin: 0; color: var(--muted); font-size: 9px; }
+    .beat-volume-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #c3ccbb; font-size: 9px; }
+    .beat-volume-row output { min-width: 32px; color: var(--lime); text-align: right; }
+    #beatVolume { width: 100%; accent-color: var(--lime); }
+    #beatToggle { width: 100%; }
+    .profile { display: flex; align-items: center; gap: 10px; padding-left: 4px; }
+    .profile-name { font-size: 12px; font-weight: 700; }
+    .profile-rank { margin-top: 1px; color: var(--muted); font-size: 10px; }
+    .avatar { display: grid; width: 31px; height: 31px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: linear-gradient(140deg, #9fb6fa, #536989); color: #fff; font-size: 10px; font-weight: 800; }
+    .avatar.a2 { background: linear-gradient(140deg, #d99774, #743e36); }
+    .avatar.a3 { background: linear-gradient(140deg, #d7bc73, #75602e); }
+    .avatar.a4 { background: linear-gradient(140deg, #88bb9c, #416d53); }
+
+    .content { max-width: 1520px; margin: 0 auto; padding: 29px 38px 52px; }
+    .welcome-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+    .eyebrow { margin-bottom: 6px; color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(24px, 2.4vw, 33px); font-weight: 780; letter-spacing: -1.15px; line-height: 1.15; }
+    .welcome-copy { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .date-pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; color: #b6beb1; font-size: 11px; white-space: nowrap; }
+
+    .hero {
+      position: relative;
+      display: flex;
+      min-height: 245px;
+      overflow: hidden;
+      align-items: center;
+      justify-content: space-between;
+      padding: 29px 35px;
+      border: 1px solid var(--event-border, #39432e);
+      border-radius: var(--radius);
+      background: var(--event-hero-wallpaper,
+        radial-gradient(circle at 77% 48%, rgba(200, 250, 87, .15), transparent 25%),
+        linear-gradient(107deg, #252d1e 0%, #1b2218 46%, #192018 100%));
+    }
+    .hero::after {
+      position: absolute;
+      top: -90px;
+      right: 12%;
+      width: 365px;
+      height: 365px;
+      border: 1px solid var(--event-ring, rgba(200, 250, 87, .12));
+      border-radius: 50%;
+      box-shadow: 0 0 0 34px var(--event-ring-soft, rgba(200, 250, 87, .025)), 0 0 0 69px var(--event-ring-soft, rgba(200, 250, 87, .025));
+      content: "";
+      pointer-events: none;
+    }
+    .hero-copy { position: relative; z-index: 1; max-width: 490px; }
+    .hero-kicker { display: flex; align-items: center; gap: 8px; color: var(--lime); font-size: 10px; font-weight: 850; letter-spacing: 1.5px; text-transform: uppercase; }
+    .hero h2 { margin: 10px 0 8px; font-size: clamp(25px, 3vw, 38px); letter-spacing: -1.4px; line-height: 1.05; }
+    .hero p { max-width: 395px; margin: 0; color: #aeb8a7; font-size: 12px; }
+    .hero-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }
+    .button-primary, .button-secondary {
+      display: inline-flex;
+      min-height: 39px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 15px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+    .button-primary { background: var(--lime); color: #151a10; }
+    .button-primary:hover { background: #d7ff7d; transform: translateY(-1px); }
+    .button-secondary { border-color: #444e3d; background: rgba(255,255,255,.025); color: #e5e9e0; }
+    .button-secondary:hover { border-color: #758b56; }
+    .hero-visual { position: relative; z-index: 1; display: grid; width: 235px; height: 185px; flex: 0 0 auto; place-items: center; }
+    .event-visual { display: flex; align-items: center; justify-content: center; perspective: 700px; }
+    .event-visual::before { position: absolute; width: 205px; height: 145px; border: 1px solid var(--event-ring); border-radius: 50%; box-shadow: 0 0 32px var(--event-ring-soft); content: ""; transform: perspective(350px) rotateX(56deg) rotateZ(-18deg); }
+    .event-visual::after { position: absolute; width: 195px; height: 2px; background: linear-gradient(90deg, transparent, var(--event-accent), var(--event-secondary), transparent); content: ""; transform: rotate(-22deg); }
+    .event-card-collage { position: relative; z-index: 1; width: 225px; height: 178px; }
+    .event-card { position: absolute; top: 26px; display: flex; width: 82px; height: 126px; flex-direction: column; justify-content: space-between; padding: 9px 8px; overflow: hidden; border: 1px solid #ffffff80; border-radius: 10px; box-shadow: 0 13px 35px #0a0c09a8; color: #fff; text-align: center; }
+    .event-card::before { position: absolute; inset: 34px 10px 30px; border: 1px solid #ffffff4d; border-radius: 48% 48% 8px 8px; background: radial-gradient(ellipse at 50% 30%, #ffffff38, transparent 70%); content: ""; }
+    .event-card > * { position: relative; }
+    .event-card-left { left: 12px; top: 36px; border-color: #ff9aa6; background: linear-gradient(150deg, var(--event-home-start), var(--event-home-middle) 74%, var(--event-home-end)); transform: rotate(-16deg) scale(.9); }
+    .event-card-center { left: 72px; z-index: 2; border-color: #ffe3a1; background: linear-gradient(150deg, #eacb81, #916e48 58%, #413147); transform: translateY(-6px); }
+    .event-card-right { right: 11px; top: 36px; border-color: #9bd5ff; background: linear-gradient(150deg, var(--event-away-start), var(--event-away-middle) 74%, var(--event-away-end)); transform: rotate(16deg) scale(.9); }
+    .event-card-rating { align-self: flex-start; font-size: 21px; font-weight: 950; line-height: 1; }
+    .event-card-crest { display: grid; width: 40px; height: 40px; align-self: center; place-items: center; border: 1px solid #ffffff80; border-radius: 50%; font-size: 20px; }
+    .event-card-footer { font-size: 7px; font-weight: 850; letter-spacing: 1px; }
+    .event-card-type { font-size: 7px; font-weight: 750; letter-spacing: .8px; }
+
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 27px 0 13px; }
+    .section-heading h2 { margin: 0; font-size: 15px; font-weight: 760; letter-spacing: -.2px; }
+    .section-heading p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+    .text-link { color: var(--lime); font-size: 10px; font-weight: 750; }
+    .text-link:hover { color: #e1ff9d; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 15px; }
+    .stat-card { display: flex; min-height: 80px; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #171b16; }
+    .stat-icon { display: grid; width: 37px; height: 37px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #222b1b; color: var(--lime); font-size: 16px; }
+    .stat-number { font-size: 19px; font-weight: 800; letter-spacing: -.5px; line-height: 1; }
+    .stat-label { margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .stat-trend { margin-left: auto; align-self: flex-start; color: var(--lime); font-size: 9px; font-weight: 700; }
+
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); gap: 15px; align-items: start; margin-top: 2px; }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 18px 13px; }
+    .panel-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 760; }
+    .live-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 7px; border-radius: 5px; background: #2c2119; color: var(--orange); font-size: 8px; font-weight: 850; letter-spacing: .6px; }
+    .live-badge .pulse { width: 5px; height: 5px; background: var(--orange); box-shadow: 0 0 8px #ff9a5580; }
+    .filters { display: flex; gap: 5px; padding: 0 18px 12px; }
+    .filter-chip { padding: 5px 9px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font-size: 9px; font-weight: 700; cursor: pointer; }
+    .filter-chip:hover, .filter-chip.selected { border-color: #39432e; background: #232a1f; color: var(--lime); }
+    .challenge-list { display: grid; }
+    .challenge {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 18px;
+      border-top: 1px solid #272d26;
+      transition: background .15s ease;
+    }
+    .challenge:hover { background: #1b2019; }
+    .challenger { display: flex; min-width: 0; align-items: center; gap: 10px; }
+    .challenger-info { min-width: 0; }
+    .challenger-name { display: flex; align-items: center; gap: 7px; overflow: hidden; font-size: 11px; font-weight: 740; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-tag { padding: 2px 5px; border-radius: 4px; background: #282f23; color: #b7c49f; font-size: 8px; font-weight: 750; }
+    .challenger-meta { overflow: hidden; margin-top: 3px; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .challenger-meta strong { color: #d8ded2; font-weight: 650; }
+    .challenge-action { min-width: 75px; padding: 7px 9px; border: 1px solid #3c4930; border-radius: 7px; background: #20271b; color: var(--lime); font-size: 9px; font-weight: 800; cursor: pointer; }
+    .challenge-action:hover { background: #2a361f; }
+    .challenge-action.sent { border-color: #3c4930; background: #1d241a; color: #93a287; cursor: default; }
+    .empty-state { display: none; padding: 24px; color: var(--muted); text-align: center; font-size: 11px; }
+    .challenge-footer { display: flex; justify-content: center; padding: 11px; border-top: 1px solid #272d26; }
+
+    .tournament-list { display: grid; gap: 9px; padding: 0 14px 14px; }
+    .tournament {
+      position: relative;
+      overflow: hidden;
+      padding: 13px;
+      border: 1px solid #30372d;
+      border-radius: 12px;
+      background: linear-gradient(116deg, #20271d, #191d18 72%);
+    }
+    .tournament::after { position: absolute; top: -18px; right: -17px; width: 83px; height: 83px; border: 1px solid #c8fa571a; border-radius: 50%; box-shadow: 0 0 0 12px #c8fa5708; content: ""; }
+    .tournament-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .tournament-name { font-size: 11px; font-weight: 780; }
+    .tournament-type { margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .prize { color: var(--lime); font-size: 10px; font-weight: 850; white-space: nowrap; }
+    .tournament-bottom { display: flex; align-items: center; gap: 9px; margin-top: 12px; }
+    .tournament-avatars { display: flex; padding-left: 2px; }
+    .tournament-avatars .avatar { width: 21px; height: 21px; margin-left: -4px; border: 2px solid #20271d; font-size: 7px; }
+    .spots { color: #a1aa9b; font-size: 9px; }
+    .join-button { position: relative; z-index: 1; margin-left: auto; padding: 6px 9px; border: 1px solid #52643d; border-radius: 7px; background: #283321; color: var(--lime); font-size: 9px; font-weight: 800; cursor: pointer; }
+    .join-button.joined { border-color: #3a4434; background: #20251e; color: #9da894; }
+
+    .lower-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); gap: 15px; align-items: start; margin-top: 17px; }
+    .compare-panel, .evaluate-panel { min-height: 265px; }
+    .compare-content { padding: 0 18px 17px; }
+    .compare-selectors { display: grid; grid-template-columns: 1fr 30px 1fr; align-items: center; gap: 8px; }
+    .player-select { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 8px; border: 1px solid #30372d; border-radius: 10px; background: #1d221c; }
+    .player-token { display: grid; width: 37px; height: 45px; flex: 0 0 auto; place-items: center; border: 1px solid #9dbb72; border-radius: 6px; background: linear-gradient(150deg, #a9cd73, #506741); color: #172114; font-size: 12px; font-weight: 900; }
+    .player-token.blue { border-color: #84b3dc; background: linear-gradient(150deg, #81b9de, #405e78); color: #101d28; }
+    .player-select select { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #e9eee4; font-size: 10px; font-weight: 700; }
+    .player-select option { background: #1d221c; }
+    .player-rating { color: var(--lime); font-size: 9px; font-weight: 800; }
+    .player-data-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+    .player-data-actions .button-secondary { min-height: 31px; padding: 0 9px; font-size: 9px; }
+    .player-data-actions .text-link { white-space: nowrap; }
+    .vs { color: #727c6f; font-size: 9px; font-weight: 900; text-align: center; }
+    .comparison-stats { display: grid; gap: 9px; margin-top: 18px; }
+    .comparison-note { margin: 0; color: var(--muted); font-size: 9px; }
+    .compare-stat { display: grid; grid-template-columns: 30px 1fr 30px; gap: 10px; align-items: center; }
+    .compare-value { color: #aeb8a8; font-size: 9px; font-weight: 750; text-align: center; }
+    .compare-value.winner { color: var(--lime); }
+    .stat-track { display: flex; height: 5px; overflow: hidden; gap: 3px; }
+    .stat-track .left-bar, .stat-track .right-bar { height: 100%; border-radius: 4px; background: #596e43; }
+    .stat-track .right-bar { margin-left: auto; background: #557895; }
+    .stat-name { margin-top: 3px; color: var(--muted); font-size: 8px; text-align: center; }
+
+    .evaluate-content { padding: 0 16px 16px; }
+    .upload-box {
+      display: flex;
+      min-height: 132px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border: 1px dashed #46523b;
+      border-radius: 12px;
+      background: #1d231a;
+      text-align: center;
+      transition: .18s ease;
+    }
+    .upload-box.dragging { border-color: var(--lime); background: #252e1d; }
+    .upload-box.has-image { min-height: 132px; }
+    .upload-icon { display: grid; width: 33px; height: 33px; margin-bottom: 7px; place-items: center; border-radius: 10px; background: #2a3521; color: var(--lime); font-size: 16px; }
+    .upload-title { font-size: 10px; font-weight: 740; }
+    .upload-hint { margin-top: 4px; color: var(--muted); font-size: 8px; }
+    .upload-trigger { margin-top: 7px; padding: 0; border: 0; background: transparent; color: var(--lime); font-size: 9px; font-weight: 800; cursor: pointer; }
+    .upload-preview { display: none; max-width: 100%; max-height: 120px; border-radius: 7px; object-fit: contain; }
+    .evaluate-button { width: 100%; margin-top: 10px; }
+    .evaluation-result { display: none; margin-top: 10px; padding: 9px 10px; border: 1px solid #3b4930; border-radius: 9px; background: #20271b; }
+    .result-top { display: flex; justify-content: space-between; color: #e9eee4; font-size: 9px; font-weight: 700; }
+    .result-score { color: var(--lime); font-weight: 900; }
+    .result-copy { margin-top: 4px; color: #aab4a2; font-size: 8px; }
+    .demo-note { margin: 8px 0 0; color: #727c6f; font-size: 8px; text-align: center; }
+    .toast {
+      position: fixed;
+      right: 23px;
+      bottom: 22px;
+      z-index: 8;
+      max-width: min(340px, calc(100vw - 32px));
+      padding: 12px 15px;
+      border: 1px solid #455238;
+      border-radius: 11px;
+      background: #20271d;
+      color: #e9eee4;
+      box-shadow: 0 12px 35px #0008;
+      font-size: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(9px);
+      transition: .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .footer-note { margin-top: 23px; color: #60695c; font-size: 9px; text-align: center; }
+    .mobile-menu { display: none; }
+
+    @media (max-width: 1120px) {
+      .sidebar { width: 208px; }
+      .main { width: calc(100% - 208px); margin-left: 208px; }
+      .content { padding-right: 24px; padding-left: 24px; }
+      .topbar { padding-right: 24px; padding-left: 24px; }
+      .dashboard-grid, .lower-grid { grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); }
+      .hero-visual { width: 195px; }
+    }
+    @media (max-width: 850px) {
+      .sidebar { width: 66px; padding-right: 9px; padding-left: 9px; }
+      .brand { justify-content: center; padding: 0 0 29px; }
+      .brand-text, .nav-label, .nav-link span:not(.nav-icon), .sidebar-bottom { display: none; }
+      .nav-link { justify-content: center; padding: 0; }
+      .nav-icon { width: auto; font-size: 17px; }
+      .main { width: calc(100% - 66px); margin-left: 66px; }
+      .dashboard-grid, .lower-grid { grid-template-columns: 1fr; }
+      .hero-visual { width: 180px; }
+    }
+    @media (max-width: 620px) {
+      .topbar { height: 61px; padding: 0 14px; }
+      .crumb { display: none; }
+      .top-actions { width: 100%; justify-content: flex-end; gap: 8px; }
+      .search { width: min(200px, 48vw); }
+      .profile-copy { display: none; }
+      .profile { padding-left: 0; }
+      .content { padding: 22px 14px 36px; }
+      .welcome-row { align-items: flex-start; }
+      .date-pill { padding: 7px 8px; font-size: 9px; }
+      .compare-panel .panel-head { align-items: flex-start; flex-direction: column; }
+      .player-data-actions { justify-content: flex-start; }
+      .hero { min-height: 220px; padding: 24px 20px; }
+      .hero-visual { position: absolute; right: -42px; bottom: -34px; width: 155px; opacity: .52; }
+      .hero-copy { max-width: 360px; }
+      .hero h2 { max-width: 255px; font-size: 29px; }
+      .hero p { max-width: 270px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .stat-card { min-height: 72px; gap: 9px; padding: 10px; }
+      .stat-icon { width: 31px; height: 31px; }
+      .stat-number { font-size: 16px; }
+      .section-heading { margin-top: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+    .latest-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; padding: 0 16px 16px; }
+    .latest-card { min-width: 0; padding: 12px; border: 1px solid #30372d; border-radius: 12px; background: linear-gradient(145deg, #222b1d, #191d18); }
+    .latest-card-top { display: flex; justify-content: space-between; gap: 6px; color: var(--lime); font-size: 9px; font-weight: 850; }
+    .latest-card-event { overflow: hidden; color: var(--muted); font-size: 8px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .latest-card h3 { margin: 10px 0 3px; font-size: 12px; }
+    .latest-card-position { color: var(--muted); font-size: 9px; }
+    .latest-card-stats { margin-top: 9px; color: #c4cbbd; font-size: 8px; }
+    .latest-card .text-link { display: inline-block; margin-top: 10px; }
+    .home-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 15px; }
+    .service-tile { display: block; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: #171b16; }
+    .service-tile:hover { border-color: #53633e; background: #1c2318; }
+    .service-tile strong { display: block; font-size: 11px; }
+    .service-tile span { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+    body[data-page="home"] .lower-grid { display: none; }
+    body[data-page="home"] .home-tools { display: grid; }
+    body[data-page="comparison"] .welcome-row,
+    body[data-page="comparison"] .hero,
+    body[data-page="comparison"] #latestCards,
+    body[data-page="comparison"] .stats-grid,
+    body[data-page="comparison"] .home-tools,
+    body[data-page="comparison"] .dashboard-grid,
+    body[data-page="comparison"] #evaluate { display: none; }
+    body[data-page="comparison"] .lower-grid { display: block; margin-top: 0; }
+    body[data-page="challenges"] .welcome-row,
+    body[data-page="challenges"] .hero,
+    body[data-page="challenges"] #latestCards,
+    body[data-page="challenges"] .stats-grid,
+    body[data-page="challenges"] .home-tools,
+    body[data-page="challenges"] .lower-grid,
+    body[data-page="challenges"] #tournaments { display: none; }
+    body[data-page="challenges"] .dashboard-grid { display: block; margin-top: 0; }
+    body[data-page="squad-rating"] .welcome-row,
+    body[data-page="squad-rating"] .hero,
+    body[data-page="squad-rating"] #latestCards,
+    body[data-page="squad-rating"] .stats-grid,
+    body[data-page="squad-rating"] .home-tools,
+    body[data-page="squad-rating"] .dashboard-grid,
+    body[data-page="squad-rating"] #compare { display: none; }
+    body[data-page="squad-rating"] .lower-grid { display: block; margin-top: 0; }
+    body[data-page="chatroom"] .welcome-row,
+    body[data-page="chatroom"] .hero,
+    body[data-page="chatroom"] #latestCards,
+    body[data-page="chatroom"] .stats-grid,
+    body[data-page="chatroom"] .home-tools,
+    body[data-page="chatroom"] .dashboard-grid,
+    body[data-page="chatroom"] .lower-grid { display: none; }
+    body[data-page="chatroom"] .chatroom-panel { display: block; }
+    body[data-page="daily-quiz"] .welcome-row,
+    body[data-page="daily-quiz"] .hero,
+    body[data-page="daily-quiz"] #latestCards,
+    body[data-page="daily-quiz"] .stats-grid,
+    body[data-page="daily-quiz"] .home-tools,
+    body[data-page="daily-quiz"] .dashboard-grid,
+    body[data-page="daily-quiz"] .lower-grid,
+    body[data-page="daily-quiz"] .chatroom-panel { display: none; }
+    body[data-page="daily-quiz"] #dailyQuizPage { display: block; }
+    body[data-page="community"] .welcome-row,
+    body[data-page="community"] .hero,
+    body[data-page="community"] #latestCards,
+    body[data-page="community"] .stats-grid,
+    body[data-page="community"] .home-tools,
+    body[data-page="community"] .dashboard-grid,
+    body[data-page="community"] .lower-grid,
+    body[data-page="community"] .chatroom-panel,
+    body[data-page="community"] #dailyQuizPage { display: none; }
+    body[data-page="community"] #communityProfilesPage { display: block; }
+    body[data-page="auth"] .welcome-row,
+    body[data-page="auth"] .hero,
+    body[data-page="auth"] #latestCards,
+    body[data-page="auth"] .stats-grid,
+    body[data-page="auth"] .home-tools,
+    body[data-page="auth"] .dashboard-grid,
+    body[data-page="auth"] .lower-grid,
+    body[data-page="auth"] .chatroom-panel,
+    body[data-page="auth"] #dailyQuizPage,
+    body[data-page="auth"] #communityProfilesPage,
+    body[data-page="auth"] .footer-note { display: none; }
+    body[data-page="auth"] #authLanding { display: block; }
+    .auth-landing { display: none; max-width: 560px; margin: 42px auto 0; }
+    .auth-landing-copy { max-width: 430px; color: var(--muted); font-size: 10px; line-height: 1.65; }
+    .auth-guest-action { display: flex; justify-content: center; padding: 0 18px 18px; }
+    .chatroom-panel { display: none; margin-top: 0; }
+    .chat-local-notice { display: flex; gap: 10px; margin: 0 18px 14px; padding: 11px 12px; border: 1px solid #39452f; border-radius: 10px; background: #20271b; color: var(--lime); }
+    .chat-local-notice strong, .chat-local-notice span { display: block; }
+    .chat-local-notice strong { font-size: 10px; }
+    .chat-local-notice span { margin-top: 2px; color: #aab4a2; font-size: 9px; }
+    .chat-guidelines { padding: 13px 18px 15px; border-top: 1px solid #272d26; }
+    .chat-guidelines h2 { margin: 0; font-size: 11px; }
+    .chat-guidelines-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 22px; margin: 10px 0 0; padding-left: 17px; color: #b7c0b0; font-size: 9px; }
+    .chat-guidelines-list li::marker { color: var(--lime); }
+    .chat-guidelines-note { margin: 10px 0 0; color: var(--muted); font-size: 8px; }
+    .chat-log { display: grid; min-height: 260px; max-height: min(52vh, 520px); gap: 10px; overflow-y: auto; padding: 16px 18px; border-top: 1px solid #272d26; }
+    .chat-empty { align-self: center; justify-self: center; max-width: 290px; margin: auto; color: var(--muted); font-size: 11px; text-align: center; }
+    .chat-message { max-width: min(80%, 540px); justify-self: end; padding: 10px 12px; border: 1px solid #3c4930; border-radius: 12px 12px 3px 12px; background: #20271b; overflow-wrap: anywhere; }
+    .chat-message-meta { display: flex; justify-content: space-between; gap: 16px; color: var(--lime); font-size: 9px; font-weight: 750; }
+    .chat-message time { color: var(--muted); font-size: 8px; font-weight: 500; }
+    .chat-message p { margin: 6px 0 0; color: #e6ebdf; font-size: 11px; white-space: pre-wrap; }
+    .chat-compose { display: grid; gap: 9px; padding: 13px 18px 17px; border-top: 1px solid #272d26; }
+    .chat-compose textarea { width: 100%; min-height: 72px; resize: vertical; padding: 10px 12px; border: 1px solid #30372d; border-radius: 10px; outline: 0; background: #1d221c; color: var(--text); font: inherit; font-size: 11px; }
+    .chat-compose textarea:focus { border-color: #758b56; }
+    .chat-compose-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .community-profile-panel { display: none; margin-top: 0; }
+    .community-profile-copy { color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .community-notice { margin: 0 18px 14px; padding: 11px 12px; border: 1px solid #39452f; border-radius: 10px; background: #20271b; color: #b7c0b0; font-size: 9px; line-height: 1.6; }
+    .community-form { display: grid; gap: 12px; padding: 0 18px 16px; }
+    .community-form[hidden] { display: none; }
+    .community-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .community-form label { display: grid; gap: 5px; color: #c3ccbb; font-size: 9px; font-weight: 700; }
+    .community-form input:not([type="checkbox"]) { width: 100%; min-width: 0; padding: 10px; border: 1px solid #30372d; border-radius: 8px; outline: 0; background: #1d221c; color: var(--text); font: inherit; font-size: 11px; }
+    .community-form input:focus { border-color: #758b56; }
+    .community-check { display: flex !important; grid-template-columns: auto 1fr; align-items: start; gap: 8px !important; font-weight: 500 !important; line-height: 1.5; }
+    .community-check input { margin-top: 1px; accent-color: var(--lime); }
+    .community-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .community-form-status { min-height: 1em; margin: 0; color: #b7c0b0; font-size: 9px; line-height: 1.6; }
+    .community-mode-switch { display: flex; gap: 8px; padding: 0 18px 12px; }
+    .community-directory { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; padding: 0 18px 18px; }
+    .community-profile-card { min-width: 0; padding: 13px; border: 1px solid #30372d; border-radius: 11px; background: #1d221c; overflow-wrap: anywhere; }
+    .community-profile-card h3 { margin: 0; font-size: 12px; }
+    .community-profile-card p { margin: 7px 0 0; color: #b7c0b0; font-size: 10px; }
+    .community-profile-card .community-phone { color: var(--lime); }
+    @media (max-width: 620px) {
+      .community-form-grid { grid-template-columns: 1fr; }
+      .community-form, .community-notice { margin-right: 12px; margin-left: 12px; }
+      .community-form { padding-right: 0; padding-left: 0; }
+      .community-directory { padding-right: 12px; padding-left: 12px; }
+      .auth-landing { margin-top: 8px; }
+    }
+    .chat-compose-footer [role="status"] { color: var(--muted); font-size: 9px; }
+    #dailyQuizPage { display: none; margin-top: 0; }
+    .quiz-content { padding: 0 18px 18px; }
+    .quiz-privacy-note { margin: 0 0 15px; color: var(--muted); font-size: 9px; }
+    .quiz-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 15px; }
+    .quiz-stat { padding: 10px 12px; border: 1px solid #30372d; border-radius: 10px; background: #1d221c; }
+    .quiz-stat-value { color: var(--lime); font-size: 17px; font-weight: 850; line-height: 1.1; }
+    .quiz-stat-label { margin-top: 4px; color: var(--muted); font-size: 8px; }
+    .quiz-question-card { padding: 16px; border: 1px solid #30372d; border-radius: 13px; background: linear-gradient(145deg, #20271d, #191d18); }
+    .quiz-question-date { color: var(--lime); font-size: 9px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+    .quiz-question-card h2 { margin: 8px 0 14px; font-size: 17px; line-height: 1.35; }
+    .quiz-options { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+    .quiz-options legend { margin-bottom: 8px; color: var(--muted); font-size: 9px; }
+    .quiz-option { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #343b30; border-radius: 9px; background: #191e18; color: #dce2d6; cursor: pointer; font-size: 10px; }
+    .quiz-option:has(input:checked) { border-color: #70864f; background: #252e1d; }
+    .quiz-option input { accent-color: var(--lime); }
+    .quiz-option:has(input:disabled) { cursor: default; }
+    .quiz-feedback { min-height: 20px; margin-top: 11px; color: var(--muted); font-size: 10px; }
+    .quiz-feedback.correct { color: var(--lime); }
+    .quiz-feedback.incorrect { color: #ffb27b; }
+    .quiz-submit { min-width: 150px; margin-top: 8px; }
+    .quiz-badges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-top: 15px; }
+    .quiz-badge { padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #171b16; opacity: .58; }
+    .quiz-badge.earned { border-color: #53633e; background: #20271b; opacity: 1; }
+    .quiz-badge strong { display: block; font-size: 9px; }
+    .quiz-badge span { display: block; margin-top: 4px; color: var(--muted); font-size: 8px; }
+    @media (max-width: 620px) {
+      .home-tools { grid-template-columns: 1fr; }
+      .chat-log { min-height: 220px; padding-right: 12px; padding-left: 12px; }
+      .chat-compose { padding-right: 12px; padding-left: 12px; }
+      .chat-local-notice { margin-right: 12px; margin-left: 12px; }
+      .chat-guidelines { padding-right: 12px; padding-left: 12px; }
+      .chat-guidelines-list { grid-template-columns: 1fr; }
+      .chat-message { max-width: 92%; }
+      .quiz-content { padding-right: 12px; padding-left: 12px; }
+      .quiz-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .quiz-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .quiz-question-card { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="Touchline home">
+        <span class="brand-mark">T</span>
+        <span class="brand-text"><span class="brand-name">touch<span>line</span></span><span class="community-tag">FC Mobile community</span></span>
+      </a>
+      <div class="nav-label">Community</div>
+      <nav class="nav">
+        <a class="nav-link active" data-page="home" href="index.html"><span class="nav-icon">⌂</span><span>Overview</span></a>
+        <a class="nav-link" data-page="challenges" href="?page=challenges"><span class="nav-icon">⚔</span><span>Challenges</span><span class="nav-count">12</span></a>
+        <a class="nav-link" href="index.html#tournaments"><span class="nav-icon">♜</span><span>Tournaments</span></a>
+        <a class="nav-link" data-page="comparison" href="?page=comparison"><span class="nav-icon">◈</span><span>Player lab</span><span class="nav-count">NEW</span></a>
+        <a class="nav-link" data-page="squad-rating" href="?page=squad-rating"><span class="nav-icon">✦</span><span>Squad rating</span></a>
+        <a class="nav-link" data-page="community" href="?page=community"><span class="nav-icon">◎</span><span>Player profiles</span></a>
+        <a class="nav-link" data-page="chatroom" href="?page=chatroom"><span class="nav-icon">✉</span><span>Chatroom</span></a>
+        <a class="nav-link" data-page="daily-quiz" href="?page=daily-quiz"><span class="nav-icon">?</span><span>Daily quiz</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="online-card">
+          <div class="online-top"><span class="pulse"></span> Community live</div>
+          <p>Players are finding their next rival.</p>
+          <div class="avatar-stack" aria-label="Community members online">
+            <span class="avatar">JM</span><span class="avatar a2">KA</span><span class="avatar a3">RD</span><span class="avatar a4">+</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="home">
+      <header class="topbar">
+        <div class="crumb">Community <span> / </span> <b id="pageCrumb">Overview</b></div>
+        <div class="top-actions">
+          <label class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search players, events..." aria-label="Search players and events"></label>
+          <button class="icon-button" id="inboxButton" aria-label="Open chatroom" title="Chatroom">✉</button>
+          <button class="icon-button" id="notificationButton" aria-label="Notifications" title="Notifications">♧</button>
+          <details class="beat-menu">
+            <summary class="icon-button" aria-label="Open beat controls" title="Touchline beats">♫</summary>
+            <div class="beat-player-panel">
+              <div>
+                <div class="beat-player-title">Touchline beats <span class="rank-tag">ORIGINAL</span></div>
+                <p class="beat-player-copy">Fast 170 BPM stadium rock, synthesized in your browser. Nothing plays until you press Play.</p>
+              </div>
+              <button class="button-primary" id="beatToggle" type="button" aria-pressed="false">Play beat</button>
+              <label class="beat-volume-row" for="beatVolume">Volume <output id="beatVolumeValue" for="beatVolume">55%</output></label>
+              <input id="beatVolume" type="range" min="0" max="100" step="1" value="55" aria-label="Beat volume">
+              <p class="beat-player-status" id="beatStatus" role="status" aria-live="polite">Beat is off. Press Play when you want music.</p>
+            </div>
+          </details>
+          <div class="profile">
+            <span class="avatar">JM</span>
+            <span class="profile-copy"><span class="profile-name">Jordan M.</span><span class="profile-rank">Pro Division · #284</span></span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="welcome-row">
+          <div>
+            <div class="eyebrow" id="pageEyebrow">Wednesday, December 2</div>
+            <h1 id="pageTitle">Welcome back, Jordan <span aria-hidden="true">👋</span></h1>
+            <p class="welcome-copy" id="pageCopy">Your next match is waiting. Make it count.</p>
+          </div>
+          <div class="date-pill"><span aria-hidden="true">◷</span> FC Mobile 27 · <span id="currentEventName">Rivals</span></div>
+        </div>
+
+        <section class="panel auth-landing" id="authLanding" aria-labelledby="authLandingTitle">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title" id="authLandingTitle">Welcome to Touchline</div>
+              <div class="auth-landing-copy">Sign in or create an account to join the community. You can browse as a guest, but member profiles are only available after sign-in.</div>
+            </div>
+          </div>
+          <div class="community-notice" id="landingBackendNotice" role="status">Account access is not connected yet. The site owner must configure Supabase before sign-up and log-in will work.</div>
+          <div class="community-mode-switch" role="group" aria-label="Account action">
+            <button class="button-secondary selected" id="landingSignInMode" type="button">Log in</button>
+            <button class="button-secondary" id="landingSignUpMode" type="button">Sign up</button>
+          </div>
+          <form class="community-form" id="landingAuthForm">
+            <div class="community-form-grid">
+              <label for="landingEmail">Email
+                <input id="landingEmail" type="email" autocomplete="email" maxlength="254" required>
+              </label>
+              <label for="landingPassword">Password
+                <input id="landingPassword" type="password" autocomplete="current-password" minlength="8" required>
+              </label>
+            </div>
+            <button class="button-primary" id="landingAuthSubmit" type="submit">Log in</button>
+            <p class="community-form-status" id="landingAuthStatus" role="status" aria-live="polite"></p>
+          </form>
+          <div class="auth-guest-action">
+            <button class="button-secondary" id="continueAsGuest" type="button">Continue as guest</button>
+          </div>
+        </section>
+
+        <section class="panel" id="latestCards" aria-labelledby="latestCardsTitle">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title" id="latestCardsTitle">Latest imported cards <span class="rank-tag">NEW DROPS</span></div>
+              <div style="margin-top:4px;color:var(--muted);font-size:9px">Newest rows from your CSV card list.</div>
+            </div>
+            <a class="text-link" href="?page=comparison">Open player lab →</a>
+          </div>
+          <div class="latest-cards-grid" id="latestCardsGrid"></div>
+          <div class="empty-state" id="latestCardsEmpty">No cards imported yet. Add event cards from the Player Lab to show them here.</div>
+        </section>
+
+        <section class="hero" aria-labelledby="heroTitle">
+          <div class="hero-copy">
+            <div class="hero-kicker"><span class="pulse"></span><span id="eventKicker">CURRENT EVENT · RIVALS</span></div>
+            <h2 id="heroTitle">Rivals start here.</h2>
+            <p id="heroCopy">Compare your cards, tune your squad, and take on this event-inspired challenge.</p>
+            <div class="hero-buttons">
+              <button class="button-primary" id="findMatchButton">⚔ &nbsp; Find a challenge</button>
+              <a class="button-secondary" href="#tournaments">Explore tournaments <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <div class="hero-visual event-visual" aria-hidden="true">
+            <div class="event-card-collage">
+              <div class="event-card event-card-left"><span class="event-card-rating">124</span><span class="event-card-crest">✦</span><span class="event-card-footer">RIVALS</span><span class="event-card-type">OVR · ICON</span></div>
+              <div class="event-card event-card-center"><span class="event-card-rating">124</span><span class="event-card-crest">✦</span><span class="event-card-footer">RIVALS</span><span class="event-card-type">OVR · ICON</span></div>
+              <div class="event-card event-card-right"><span class="event-card-rating">124</span><span class="event-card-crest">✦</span><span class="event-card-footer">RIVALS</span><span class="event-card-type">OVR · ICON</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Your community stats">
+          <article class="stat-card"><div class="stat-icon">⚔</div><div><div class="stat-number">24</div><div class="stat-label">Matches played</div></div><div class="stat-trend">↗ 4</div></article>
+          <article class="stat-card"><div class="stat-icon">♜</div><div><div class="stat-number">68%</div><div class="stat-label">Win rate</div></div><div class="stat-trend">↗ 6%</div></article>
+          <article class="stat-card"><div class="stat-icon">◎</div><div><div class="stat-number">1,840</div><div class="stat-label">Community rating</div></div><div class="stat-trend">+120</div></article>
+          <article class="stat-card"><div class="stat-icon">✦</div><div><div class="stat-number">#284</div><div class="stat-label">Global rank</div></div><div class="stat-trend">Top 8%</div></article>
+        </section>
+
+        <section class="home-tools" aria-label="Community tools">
+          <a class="service-tile" href="?page=comparison"><strong>Player comparison →</strong><span>Compare ratings and attributes.</span></a>
+          <a class="service-tile" href="?page=challenges"><strong>Challenges →</strong><span>Browse open community matches.</span></a>
+          <a class="service-tile" href="?page=squad-rating"><strong>Squad rating →</strong><span>Upload a squad screenshot for the demo.</span></a>
+          <a class="service-tile" href="?page=chatroom"><strong>Chatroom →</strong><span>Try the local-only chat demo.</span></a>
+          <a class="service-tile" href="?page=daily-quiz"><strong>Daily quiz →</strong><span>Answer one question, earn XP, and build a streak.</span></a>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="panel" id="challenges" aria-labelledby="challengesTitle">
+            <div class="panel-head">
+              <div class="panel-title" id="challengesTitle">Open challenges <span class="live-badge"><span class="pulse"></span> LIVE</span></div>
+              <a class="text-link" href="#challenges">View all →</a>
+            </div>
+            <div class="filters" role="group" aria-label="Filter challenges">
+              <button class="filter-chip selected" data-filter="all">All players</button>
+              <button class="filter-chip" data-filter="similar">Similar rank</button>
+              <button class="filter-chip" data-filter="rewards">With rewards</button>
+            </div>
+            <div class="challenge-list" id="challengeList">
+              <article class="challenge" data-rank="similar" data-reward="true" data-search="kai striker legendary 1940 coins">
+                <div class="challenger"><span class="avatar a2">KS</span><div class="challenger-info"><div class="challenger-name">KaiStriker <span class="rank-tag">Legendary III</span></div><div class="challenger-meta"><strong>1,940 rating</strong> · 4-3-3 Attack · 2 min ago</div></div></div>
+                <button class="challenge-action" data-player="KaiStriker">Challenge</button>
+              </article>
+              <article class="challenge" data-rank="similar" data-reward="false" data-search="the wall fc champion 1812">
+                <div class="challenger"><span class="avatar a4">TW</span><div class="challenger-info"><div class="challenger-name">TheWallFC <span class="rank-tag">Champion II</span></div><div class="challenger-meta"><strong>1,812 rating</strong> · 4-2-3-1 · 8 min ago</div></div></div>
+                <button class="challenge-action" data-player="TheWallFC">Challenge</button>
+              </article>
+              <article class="challenge" data-rank="open" data-reward="true" data-search="pedro plays world class 1590 gems">
+                <div class="challenger"><span class="avatar a3">PP</span><div class="challenger-info"><div class="challenger-name">PedroPlays <span class="rank-tag">World Class I</span></div><div class="challenger-meta"><strong>1,590 rating</strong> · 4-1-2-1-2 · <strong>Prize match</strong></div></div></div>
+                <button class="challenge-action" data-player="PedroPlays">Challenge</button>
+              </article>
+              <article class="challenge" data-rank="open" data-reward="false" data-search="messi magic legendary 2030">
+                <div class="challenger"><span class="avatar">MM</span><div class="challenger-info"><div class="challenger-name">MessiMagic10 <span class="rank-tag">Legendary II</span></div><div class="challenger-meta"><strong>2,030 rating</strong> · 4-3-3 Holding · 15 min ago</div></div></div>
+                <button class="challenge-action" data-player="MessiMagic10">Challenge</button>
+              </article>
+              <div class="empty-state" id="emptyChallenges">No challenges match that filter or search.</div>
+            </div>
+            <div class="challenge-footer"><button class="text-link" id="browseChallenges">Browse all challenges ↓</button></div>
+          </section>
+
+          <section class="panel" id="tournaments" aria-labelledby="tournamentsTitle">
+            <div class="panel-head">
+              <div class="panel-title" id="tournamentsTitle">Upcoming tournaments <span aria-hidden="true">🏆</span></div>
+              <a class="text-link" href="#tournaments">View all →</a>
+            </div>
+            <div class="tournament-list">
+              <article class="tournament" data-search="weekend knockout cup fc mobile">
+                <div class="tournament-top"><div><div class="tournament-name">Weekend Knockout Cup</div><div class="tournament-type">1v1 · Single elimination · Starts in 2h</div></div><div class="prize">2,500 gems</div></div>
+                <div class="tournament-bottom"><div class="tournament-avatars"><span class="avatar">JM</span><span class="avatar a2">KS</span><span class="avatar a3">PP</span></div><span class="spots"><b class="joined-count">24</b>/32 players</span><button class="join-button">Join bracket</button></div>
+              </article>
+              <article class="tournament" data-search="midnight rivals league tournament">
+                <div class="tournament-top"><div><div class="tournament-name">Midnight Rivals League</div><div class="tournament-type">League · Best of 3 · Tonight, 9 PM</div></div><div class="prize">Exclusive badge</div></div>
+                <div class="tournament-bottom"><div class="tournament-avatars"><span class="avatar a4">TW</span><span class="avatar">MM</span><span class="avatar a2">KA</span></div><span class="spots"><b class="joined-count">11</b>/16 players</span><button class="join-button">Join bracket</button></div>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <div class="lower-grid">
+          <section class="panel compare-panel" id="compare" aria-labelledby="compareTitle">
+            <div class="panel-head">
+              <div><div class="panel-title" id="compareTitle">Player lab <span class="rank-tag">STELLAR ICONS</span></div><div class="section-heading-copy" style="margin-top:4px;color:var(--muted);font-size:9px">Compare current event cards and their base attributes.</div></div>
+              <div class="player-data-actions">
+                <button class="button-secondary" id="importCardsButton" type="button">Import CSV</button>
+                <a class="text-link" href="data:text/csv;charset=utf-8,event%2Cname%2Covr%2Cposition%2Cpac%2Csho%2Cpas%2Cdri%2Cdef%2Cphy%0D%0A" download="touchline-player-cards-template.csv">CSV template</a>
+                <a class="button-secondary" href="https://renderz.app/players" target="_blank" rel="noopener noreferrer">RenderZ Cards ↗</a>
+                <a class="button-secondary" href="https://www.ea.com/games/ea-sports-fc/fc-mobile/news" target="_blank" rel="noopener noreferrer">EA Event News ↗</a>
+                <input id="cardCsvInput" type="file" accept=".csv,text/csv" hidden>
+              </div>
+            </div>
+            <div class="compare-content">
+              <div class="compare-selectors">
+                <label class="player-select"><span class="player-token" id="tokenA">CDM</span><span style="min-width:0;flex:1"><select id="playerA" aria-label="First player"></select><span class="player-rating" id="ratingA">OVR 124 · CDM</span></span></label>
+                <div class="vs">VS</div>
+                <label class="player-select"><span class="player-token blue" id="tokenB">CAM</span><span style="min-width:0;flex:1"><select id="playerB" aria-label="Second player"></select><span class="player-rating" id="ratingB">OVR 124 · CAM</span></span></label>
+              </div>
+              <div class="comparison-stats" id="comparisonStats" aria-live="polite"></div>
+              <p class="demo-note" id="cardImportStatus" role="status" aria-live="polite">CSV columns: event, name, ovr, position, pac, sho, pas, dri, def, phy. Provider buttons open their sites; CSV imports are saved in this browser.</p>
+              <p class="demo-note">Card snapshot checked against <a href="https://renderz.app/players" target="_blank" rel="noopener noreferrer">RenderZ</a>; Mbappé’s 123 OVR is user-reported and his attributes are unverified.</p>
+            </div>
+          </section>
+
+          <section class="panel evaluate-panel" id="evaluate" aria-labelledby="evaluateTitle">
+            <div class="panel-head"><div><div class="panel-title" id="evaluateTitle">Squad rating <span class="rank-tag">AI LAB</span></div><div style="margin-top:4px;color:var(--muted);font-size:9px">Get a quick read on your team setup.</div></div><span class="stat-icon" style="width:31px;height:31px;font-size:14px">✦</span></div>
+            <div class="evaluate-content">
+              <div class="upload-box" id="uploadBox">
+                <span class="upload-icon" id="uploadIcon">⇧</span>
+                <img class="upload-preview" id="uploadPreview" alt="Preview of uploaded squad screenshot">
+                <div class="upload-title" id="uploadTitle">Drop your squad screenshot here</div>
+                <div class="upload-hint" id="uploadHint">PNG or JPG · Your image stays in this browser demo</div>
+                <button class="upload-trigger" id="uploadTrigger">Choose an image</button>
+                <input id="teamImage" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+              </div>
+              <button class="button-primary evaluate-button" id="evaluateButton">✦ &nbsp; Rate my squad</button>
+              <div class="evaluation-result" id="evaluationResult" aria-live="polite"><div class="result-top"><span>Squad chemistry & balance</span><span class="result-score" id="resultScore">— / 100</span></div><div class="result-copy" id="resultCopy">Add a screenshot to see your demo rating.</div></div>
+              <p class="demo-note">Demo only — image analysis and live player data are not connected yet.</p>
+            </div>
+          </section>
+        </div>
+        <section class="panel chatroom-panel" id="chatroom" aria-labelledby="chatroomTitle">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title" id="chatroomTitle">Community chatroom <span class="rank-tag">DEMO</span></div>
+              <div style="margin-top:4px;color:var(--muted);font-size:9px">A local preview—messages are not live or shared.</div>
+            </div>
+          </div>
+          <div class="chat-local-notice">
+            <span aria-hidden="true">ⓘ</span>
+            <div><strong>Local-only demo</strong><span>Messages stay in this browser, not on a server. Anyone with access to this browser profile or device may be able to read them—never include sensitive information.</span></div>
+          </div>
+          <section class="chat-guidelines" aria-labelledby="chatGuidelinesTitle">
+            <h2 id="chatGuidelinesTitle">Community chat guidelines</h2>
+            <ul class="chat-guidelines-list">
+              <li>Be respectful. No harassment, hate speech, threats, or personal attacks.</li>
+              <li>Keep it relevant to FC Mobile; no spam, scams, phishing, cheat promotion, or unwanted links.</li>
+              <li>Protect privacy. Never post passwords, verification codes, location, or payment information; phone numbers belong only in the opt-in profile directory.</li>
+              <li>Do not impersonate others, doxx, or share someone else’s private information.</li>
+              <li>Only share content you have permission to post.</li>
+            </ul>
+            <p class="chat-guidelines-note">These are proposed community standards. Chat is still local-only; profile sharing requires a configured backend and explicit phone opt-in.</p>
+          </section>
+          <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-relevant="additions"></div>
+          <form class="chat-compose" id="chatForm">
+            <textarea id="chatInput" maxlength="500" rows="2" placeholder="Write a message... (Enter to send, Shift+Enter for a new line)" aria-label="Write a chat message"></textarea>
+            <div class="chat-compose-footer">
+              <span id="chatStatus" role="status" aria-live="polite">Up to 500 characters. Your messages stay on this device.</span>
+              <button class="button-primary" type="submit">Send message</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel" id="dailyQuizPage" aria-labelledby="dailyQuizTitle">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title" id="dailyQuizTitle">Daily FC Mobile quiz <span class="rank-tag">DAILY</span></div>
+              <div style="margin-top:4px;color:var(--muted);font-size:9px">One question a day. Play to grow your streak and collect badges.</div>
+            </div>
+          </div>
+          <div class="quiz-content">
+            <p class="quiz-privacy-note" id="quizPrivacyNote">Progress is saved only in this browser. It is not a public leaderboard or shared account.</p>
+            <div class="quiz-stats" aria-label="Your quiz progress">
+              <div class="quiz-stat"><div class="quiz-stat-value" id="quizCurrentStreak">0</div><div class="quiz-stat-label">Day streak</div></div>
+              <div class="quiz-stat"><div class="quiz-stat-value" id="quizBestStreak">0</div><div class="quiz-stat-label">Best streak</div></div>
+              <div class="quiz-stat"><div class="quiz-stat-value" id="quizCorrectCount">0</div><div class="quiz-stat-label">Correct answers</div></div>
+              <div class="quiz-stat"><div class="quiz-stat-value" id="quizXp">0</div><div class="quiz-stat-label">Demo XP</div></div>
+            </div>
+            <form class="quiz-question-card" id="dailyQuizForm">
+              <div class="quiz-question-date" id="quizQuestionDate"></div>
+              <h2 id="quizPrompt"></h2>
+              <fieldset class="quiz-options" id="quizOptions">
+                <legend>Choose one answer</legend>
+              </fieldset>
+              <div class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></div>
+              <button class="button-primary quiz-submit" id="quizSubmit" type="submit">Lock in answer</button>
+            </form>
+            <div class="quiz-badges" id="quizBadges" aria-label="Quiz badges"></div>
+            <p class="demo-note" id="quizStorageStatus" role="status" aria-live="polite">A completed daily quiz can’t be replayed on this browser today.</p>
+          </div>
+        </section>
+        <section class="panel community-profile-panel" id="communityProfilesPage" aria-labelledby="communityProfilesTitle">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title" id="communityProfilesTitle">Player profiles <span class="rank-tag">SIGNED-IN ONLY</span></div>
+              <div class="community-profile-copy">Share your formation with signed-in members. Your phone number stays private unless you explicitly make it visible.</div>
+            </div>
+          </div>
+          <div class="community-notice">Only enter your own details. Formation and display name are visible to signed-in members after saving. Phone numbers are stored separately and remain visible only to you unless you opt in. Never use a Supabase service-role key here.</div>
+          <details class="community-form" id="profileSetupPanel" open>
+            <summary>Connect the shared Supabase database</summary>
+            <p class="community-profile-copy">Create a Supabase project and run the <a href="supabase-schema.sql" target="_blank" rel="noopener noreferrer">profile table and security setup</a> in its SQL Editor. For a published site, set its URL and public anon/publishable key in <code>supabase-config.js</code> so all visitors use the same project, then set the Supabase Site URL and allowed redirect URL to your HTTPS domain. This form is only for this browser. Never use a service-role key.</p>
+            <form id="profileConfigForm">
+              <div class="community-form-grid">
+                <label for="profileSupabaseUrl">Project URL
+                  <input id="profileSupabaseUrl" type="url" autocomplete="url" placeholder="https://your-project.supabase.co" required>
+                </label>
+                <label for="profileSupabaseKey">Public anon / publishable key
+                  <input id="profileSupabaseKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the public project key" required>
+                </label>
+              </div>
+              <div class="community-form-actions">
+                <button class="button-primary" type="submit">Save connection</button>
+                <button class="button-secondary" id="profileClearConfig" type="button">Forget connection</button>
+              </div>
+              <p class="community-form-status" id="profileConfigStatus" role="status" aria-live="polite">Not connected. Configure Supabase to enable accounts and shared profiles.</p>
+            </form>
+          </details>
+          <div id="profileAccountPanel" hidden>
+            <div class="community-mode-switch" role="group" aria-label="Account action">
+              <button class="button-secondary selected" id="profileSignInMode" type="button">Sign in</button>
+              <button class="button-secondary" id="profileSignUpMode" type="button">Create account</button>
+            </div>
+            <form class="community-form" id="profileAuthForm">
+              <div class="community-form-grid">
+                <label for="profileEmail">Email
+                  <input id="profileEmail" type="email" autocomplete="email" maxlength="254" required>
+                </label>
+                <label for="profilePassword">Password
+                  <input id="profilePassword" type="password" autocomplete="current-password" minlength="8" required>
+                </label>
+              </div>
+              <button class="button-primary" id="profileAuthSubmit" type="submit">Sign in</button>
+              <p class="community-form-status" id="profileAuthStatus" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+          <div id="profileSignedInPanel" hidden>
+            <div class="community-mode-switch">
+              <span class="community-form-status" id="profileSignedInAs"></span>
+              <button class="button-secondary" id="profileSignOut" type="button">Sign out</button>
+            </div>
+            <form class="community-form" id="communityProfileForm">
+              <div class="community-form-grid">
+                <label for="communityDisplayName">Display name
+                  <input id="communityDisplayName" type="text" maxlength="32" autocomplete="nickname" required>
+                </label>
+                <label for="communityFormation">Squad formation
+                  <input id="communityFormation" type="text" maxlength="24" placeholder="e.g., 4-3-3 Holding" required>
+                </label>
+                <label for="communityPhone">Phone number (optional)
+                  <input id="communityPhone" type="tel" maxlength="32" autocomplete="tel" placeholder="+1 555 0100">
+                </label>
+              </div>
+              <label class="community-check" for="communityPhonePublic">
+                <input id="communityPhonePublic" type="checkbox">
+                <span>Show my phone number to other signed-in members. Leave unchecked to keep it private.</span>
+              </label>
+              <div class="community-form-actions">
+                <button class="button-primary" type="submit">Save my profile</button>
+                <button class="button-secondary" id="communityProfileRemove" type="button">Remove my profile</button>
+                <button class="button-secondary" id="communityProfileRefresh" type="button">Refresh directory</button>
+              </div>
+              <p class="community-form-status" id="communityProfileStatus" role="status" aria-live="polite"></p>
+            </form>
+            <div class="panel-head">
+              <div class="panel-title">Community directory</div>
+              <div class="community-profile-copy">Visible to signed-in members only. Only opted-in phone numbers appear.</div>
+            </div>
+            <p class="community-form-status" id="communityDirectoryStatus" role="status" aria-live="polite"></p>
+            <div class="community-directory" id="communityProfileDirectory"></div>
+          </div>
+        </section>
+        <div class="footer-note">Touchline is a fan-made community concept and is not affiliated with EA SPORTS FC Mobile.</div>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="supabase-config.js"></script>
+  <script>
+    const profileConfigStorageKey = "touchline-supabase-config-v1";
+    const profileSessionStorageKey = "touchline-supabase-session-v1";
+    const guestPreviewStorageKey = "touchline-guest-preview-v1";
+    const toast = document.getElementById("toast");
+    let toastTimer;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    const eventThemes = {
+      rivals: {
+        id: "rivals",
+        name: "Rivals",
+        kicker: "CURRENT EVENT · RIVALS",
+        heroTitle: "Rivals start here.",
+        heroCopy: "Compare your cards, tune your squad, and take on this event-inspired challenge.",
+        accent: "#ff7185",
+        secondary: "#79baff",
+        homeStart: "#d74e68",
+        homeMiddle: "#682d50",
+        homeEnd: "#30233a",
+        awayStart: "#4a9ed2",
+        awayMiddle: "#294a79",
+        awayEnd: "#232b49",
+        border: "#62404b",
+        ring: "rgba(255,113,133,.25)",
+        ringSoft: "rgba(255,113,133,.07)",
+        wallpaper: "radial-gradient(ellipse at 82% -18%, rgba(84,146,255,.16), transparent 38%), radial-gradient(ellipse at 24% 18%, rgba(255,75,102,.11), transparent 32%), var(--bg)",
+        heroWallpaper: "radial-gradient(circle at 79% 49%, rgba(85,154,255,.2), transparent 26%), radial-gradient(circle at 55% 65%, rgba(255,72,101,.16), transparent 34%), linear-gradient(108deg, #321d2b 0%, #211923 48%, #192231 100%)"
+      }
+    };
+    // Change this ID and add a theme entry when the in-game event changes; this is not live-synced.
+    const activeEventThemeId = "rivals";
+    const activeEventTheme = eventThemes[activeEventThemeId];
+    document.body.dataset.event = activeEventTheme.id;
+    document.body.style.setProperty("--event-accent", activeEventTheme.accent);
+    document.body.style.setProperty("--event-secondary", activeEventTheme.secondary);
+    document.body.style.setProperty("--event-border", activeEventTheme.border);
+    document.body.style.setProperty("--event-ring", activeEventTheme.ring);
+    document.body.style.setProperty("--event-ring-soft", activeEventTheme.ringSoft);
+    document.body.style.setProperty("--event-home-start", activeEventTheme.homeStart);
+    document.body.style.setProperty("--event-home-middle", activeEventTheme.homeMiddle);
+    document.body.style.setProperty("--event-home-end", activeEventTheme.homeEnd);
+    document.body.style.setProperty("--event-away-start", activeEventTheme.awayStart);
+    document.body.style.setProperty("--event-away-middle", activeEventTheme.awayMiddle);
+    document.body.style.setProperty("--event-away-end", activeEventTheme.awayEnd);
+    document.body.style.setProperty("--event-wallpaper", activeEventTheme.wallpaper);
+    document.body.style.setProperty("--event-hero-wallpaper", activeEventTheme.heroWallpaper);
+    document.getElementById("currentEventName").textContent = activeEventTheme.name;
+    document.getElementById("eventKicker").textContent = activeEventTheme.kicker;
+    document.getElementById("heroTitle").textContent = activeEventTheme.heroTitle;
+    document.getElementById("heroCopy").textContent = activeEventTheme.heroCopy;
+    document.querySelectorAll(".event-card-footer").forEach((label) => { label.textContent = activeEventTheme.name.toUpperCase(); });
+
+    const pageCopy = {
+      home: { crumb: "Overview", eyebrow: "Wednesday, December 2", title: "Welcome back, Jordan", copy: "Your next match is waiting. Make it count." },
+      auth: { crumb: "Welcome", eyebrow: "Touchline Community", title: "Welcome to Touchline", copy: "Sign in or create an account to continue." },
+      comparison: { crumb: "Player Comparison", eyebrow: "Player Lab", title: "Compare player cards", copy: "Compare ratings and attributes side by side." },
+      challenges: { crumb: "Challenges", eyebrow: "Community", title: "Open challenges", copy: "Find an opponent and send a challenge." },
+      "squad-rating": { crumb: "Squad Rating", eyebrow: "Squad Lab", title: "Rate your squad", copy: "Upload a squad screenshot to try the rating demo." },
+      community: { crumb: "Player Profiles", eyebrow: "Community", title: "Player profiles", copy: "Share your formation with the community and choose whether to show your phone number." },
+      chatroom: { crumb: "Chatroom", eyebrow: "Community", title: "Community chatroom", copy: "Try a local preview of the Touchline chat experience." },
+      "daily-quiz": { crumb: "Daily Quiz", eyebrow: "Daily Challenge", title: "Take today’s quiz", copy: "Answer a quick FC Mobile question and keep your streak going." }
+    };
+    const requestedPageValue = new URLSearchParams(window.location.search).get("page");
+    const requestedPage = Object.prototype.hasOwnProperty.call(pageCopy, requestedPageValue) ? requestedPageValue : null;
+    function hasCachedProfileSession() {
+      try {
+        const savedSession = JSON.parse(window.sessionStorage.getItem(profileSessionStorageKey) || "null");
+        if (!savedSession || typeof savedSession.userId !== "string" ||
+            typeof savedSession.accessToken !== "string" || typeof savedSession.refreshToken !== "string" ||
+            typeof savedSession.projectUrl !== "string" || typeof savedSession.expiresAt !== "number") return false;
+        let configuredUrl = window.TOUCHLINE_SUPABASE_CONFIG && window.TOUCHLINE_SUPABASE_CONFIG.url;
+        if (!configuredUrl) {
+          const savedConfig = JSON.parse(window.localStorage.getItem(profileConfigStorageKey) || "null");
+          configuredUrl = savedConfig && savedConfig.url;
+        }
+        return Boolean(typeof configuredUrl === "string" && new URL(configuredUrl).origin === savedSession.projectUrl);
+      } catch (error) {
+        return false;
+      }
+    }
+    const hasCachedSession = hasCachedProfileSession();
+    let hasGuestPreview = false;
+    try {
+      hasGuestPreview = window.sessionStorage.getItem(guestPreviewStorageKey) === "true";
+    } catch (error) {
+      hasGuestPreview = false;
+    }
+    const showAuthLanding = !hasCachedSession && !hasGuestPreview;
+    const currentPage = showAuthLanding
+      ? "auth"
+      : requestedPage && requestedPage !== "auth" ? requestedPage : "home";
+    const currentPageCopy = pageCopy[currentPage];
+    document.body.dataset.page = currentPage;
+    document.title = `${currentPageCopy.crumb} — Touchline`;
+    document.getElementById("pageCrumb").textContent = currentPageCopy.crumb;
+    document.getElementById("pageEyebrow").textContent = currentPageCopy.eyebrow;
+    document.getElementById("pageTitle").textContent = currentPageCopy.title;
+    document.getElementById("pageCopy").textContent = currentPageCopy.copy;
+    document.querySelectorAll(".nav-link").forEach((link) => {
+      const active = link.dataset.page === currentPage ||
+        (currentPage === "home" && window.location.hash === "#tournaments" && link.getAttribute("href") === "index.html#tournaments");
+      link.classList.toggle("active", active);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+
+    document.querySelectorAll(".challenge-action").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (button.classList.contains("sent")) return;
+        button.textContent = "Sent ✓";
+        button.classList.add("sent");
+        button.setAttribute("aria-label", `Challenge request sent to ${button.dataset.player}`);
+        showToast(`Challenge request sent to ${button.dataset.player}.`);
+      });
+    });
+
+    document.querySelectorAll(".join-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (button.classList.contains("joined")) return;
+        button.classList.add("joined");
+        button.textContent = "Joined ✓";
+        const count = button.closest(".tournament").querySelector(".joined-count");
+        count.textContent = Number(count.textContent) + 1;
+        showToast("You're on the list! Tournament registration is a demo.");
+      });
+    });
+
+    const challengeFilterButtons = [...document.querySelectorAll(".filter-chip")];
+    let selectedFilter = "all";
+    function filterChallenges() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cards = [...document.querySelectorAll(".challenge")];
+      let visible = 0;
+      cards.forEach((card) => {
+        const matchesFilter = selectedFilter === "all" ||
+          (selectedFilter === "similar" && card.dataset.rank === "similar") ||
+          (selectedFilter === "rewards" && card.dataset.reward === "true");
+        const matchesSearch = !query || card.dataset.search.includes(query);
+        card.hidden = !(matchesFilter && matchesSearch);
+        if (!card.hidden) visible++;
+      });
+      document.getElementById("emptyChallenges").style.display = visible ? "none" : "block";
+      document.querySelectorAll(".tournament").forEach((card) => {
+        card.hidden = Boolean(query) && !card.dataset.search.includes(query);
+      });
+    }
+    challengeFilterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        challengeFilterButtons.forEach((item) => item.classList.remove("selected"));
+        button.classList.add("selected");
+        selectedFilter = button.dataset.filter;
+        filterChallenges();
+      });
+    });
+    document.getElementById("searchInput").addEventListener("input", filterChallenges);
+    document.getElementById("findMatchButton").addEventListener("click", () => {
+      document.getElementById("challenges").scrollIntoView({ behavior: "smooth" });
+      showToast("Choose a player below to send a challenge.");
+    });
+    document.getElementById("browseChallenges").addEventListener("click", () => {
+      challengeFilterButtons[0].click();
+      document.getElementById("searchInput").value = "";
+      filterChallenges();
+      showToast("Showing all open community challenges.");
+    });
+    document.getElementById("inboxButton").addEventListener("click", () => {
+      window.location.href = "?page=chatroom";
+    });
+    document.getElementById("notificationButton").addEventListener("click", () => showToast("You're all caught up."));
+
+    const profileSetupPanel = document.getElementById("profileSetupPanel");
+    const profileAccountPanel = document.getElementById("profileAccountPanel");
+    const profileSignedInPanel = document.getElementById("profileSignedInPanel");
+    const profileConfigStatus = document.getElementById("profileConfigStatus");
+    const profileAuthStatus = document.getElementById("profileAuthStatus");
+    const landingAuthStatus = document.getElementById("landingAuthStatus");
+    const landingBackendNotice = document.getElementById("landingBackendNotice");
+    const profileStatus = document.getElementById("communityProfileStatus");
+    const directoryStatus = document.getElementById("communityDirectoryStatus");
+    let profileConfig = null;
+    let profileSession = null;
+    let profileAuthMode = "signin";
+    let profileUsesSharedConfig = false;
+    function validateProfileConfig(urlValue, keyValue) {
+      const projectUrl = new URL(urlValue.trim());
+      const isLocalProject = ["localhost", "127.0.0.1"].includes(projectUrl.hostname);
+      if (projectUrl.protocol !== "https:" && !(isLocalProject && projectUrl.protocol === "http:")) {
+        throw new Error("Use an HTTPS Supabase project URL (HTTP is allowed only for localhost).");
+      }
+      if (projectUrl.username || projectUrl.password || projectUrl.search || projectUrl.hash || projectUrl.pathname !== "/") {
+        throw new Error("Enter only the Supabase project origin, such as https://your-project.supabase.co.");
+      }
+      const anonKey = keyValue.trim();
+      if (anonKey.length < 20) throw new Error("Enter the Supabase public anon/publishable key.");
+      return { url: projectUrl.origin, anonKey };
+    }
+    function updateProfilePanels() {
+      const hasSession = Boolean(profileSession);
+      profileSetupPanel.hidden = profileUsesSharedConfig;
+      profileAccountPanel.hidden = !profileConfig || hasSession;
+      profileSignedInPanel.hidden = !hasSession;
+      landingBackendNotice.hidden = Boolean(profileConfig);
+      document.querySelectorAll("#landingAuthForm input, #landingAuthForm button[type='submit']").forEach((control) => {
+        control.disabled = !profileConfig;
+      });
+      if (!profileConfig) {
+        landingAuthStatus.textContent = "Sign-up and log-in are unavailable until the site owner configures Supabase.";
+      } else if (!landingAuthStatus.textContent) {
+        landingAuthStatus.textContent = "Enter your email and password to continue.";
+      }
+      if (hasSession) {
+        document.getElementById("profileSignedInAs").textContent = `Signed in as ${profileSession.email || "Touchline member"}.`;
+      }
+    }
+    function restoreProfileSettings() {
+      try {
+        const sharedSettings = window.TOUCHLINE_SUPABASE_CONFIG;
+        if (sharedSettings && (String(sharedSettings.url || "").trim() || String(sharedSettings.anonKey || "").trim())) {
+          profileConfig = validateProfileConfig(sharedSettings.url, sharedSettings.anonKey);
+          profileUsesSharedConfig = true;
+          profileAuthStatus.textContent = "Shared Supabase project configured. Sign in to view community profiles.";
+        } else {
+          const serializedConfig = window.localStorage.getItem(profileConfigStorageKey);
+          if (serializedConfig) {
+            const savedConfig = JSON.parse(serializedConfig);
+            profileConfig = validateProfileConfig(savedConfig.url, savedConfig.anonKey);
+            document.getElementById("profileSupabaseUrl").value = profileConfig.url;
+            document.getElementById("profileSupabaseKey").value = profileConfig.anonKey;
+            profileSetupPanel.open = false;
+            profileConfigStatus.textContent = "Supabase settings are saved in this browser. Sign in to view the directory.";
+          }
+        }
+        const serializedSession = window.sessionStorage.getItem(profileSessionStorageKey);
+        if (serializedSession) {
+          const savedSession = JSON.parse(serializedSession);
+          if (!savedSession || typeof savedSession.userId !== "string" ||
+              typeof savedSession.accessToken !== "string" || typeof savedSession.refreshToken !== "string" ||
+              typeof savedSession.expiresAt !== "number" || savedSession.projectUrl !== (profileConfig && profileConfig.url)) {
+            throw new Error("Saved sign-in data is invalid. Sign in again.");
+          }
+          profileSession = savedSession;
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Saved profile settings could not be loaded.";
+        profileConfigStatus.textContent = `Profile setup issue: ${message}`;
+      }
+      updateProfilePanels();
+    }
+    async function readSupabaseResponse(response) {
+      const responseText = await response.text();
+      let payload = null;
+      if (responseText) {
+        try {
+          payload = JSON.parse(responseText);
+        } catch (error) {
+          throw new Error(`Supabase returned an unreadable response (${response.status}).`);
+        }
+      }
+      if (!response.ok) {
+        const message = payload && (payload.msg || payload.message || payload.error_description || payload.error);
+        throw new Error(typeof message === "string" ? message : `Supabase request failed (${response.status}).`);
+      }
+      return payload;
+    }
+    function requireSecureSiteOrigin() {
+      const localSite = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+      if (window.location.protocol !== "https:" && !(localSite && window.location.protocol === "http:")) {
+        throw new Error("Deploy Touchline over HTTPS (or use localhost) before connecting. A file:// preview cannot sign in.");
+      }
+    }
+    async function profileAuthRequest(path, body, accessToken) {
+      if (!profileConfig) throw new Error("Save Supabase connection settings first.");
+      requireSecureSiteOrigin();
+      const headers = { apikey: profileConfig.anonKey, "Content-Type": "application/json" };
+      if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+      const response = await fetch(`${profileConfig.url}/auth/v1/${path}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body)
+      });
+      return readSupabaseResponse(response);
+    }
+    function storeProfileSession(authResponse) {
+      if (!authResponse || !authResponse.user || typeof authResponse.user.id !== "string" ||
+          typeof authResponse.access_token !== "string" || typeof authResponse.refresh_token !== "string") {
+        throw new Error("Supabase did not return a complete sign-in session.");
+      }
+      const expiresIn = Number(authResponse.expires_in);
+      const nextSession = {
+        userId: authResponse.user.id,
+        email: typeof authResponse.user.email === "string" ? authResponse.user.email : "",
+        projectUrl: profileConfig.url,
+        accessToken: authResponse.access_token,
+        refreshToken: authResponse.refresh_token,
+        expiresAt: Date.now() + (Number.isFinite(expiresIn) && expiresIn > 0 ? expiresIn : 3600) * 1000
+      };
+      window.sessionStorage.setItem(profileSessionStorageKey, JSON.stringify(nextSession));
+      profileSession = nextSession;
+      updateProfilePanels();
+      return nextSession;
+    }
+    async function currentProfileSession() {
+      if (!profileSession) throw new Error("Sign in to view or update community profiles.");
+      if (profileSession.expiresAt > Date.now() + 60000) return profileSession;
+      try {
+        const refreshed = await profileAuthRequest("token?grant_type=refresh_token", {
+          refresh_token: profileSession.refreshToken
+        });
+        return storeProfileSession(refreshed);
+      } catch (error) {
+        window.sessionStorage.removeItem(profileSessionStorageKey);
+        profileSession = null;
+        updateProfilePanels();
+        const message = error instanceof Error ? error.message : "Session refresh failed.";
+        throw new Error(`Your sign-in expired. Please sign in again. ${message}`);
+      }
+    }
+    async function profileRestRequest(table, query, options) {
+      const session = await currentProfileSession();
+      const headers = { apikey: profileConfig.anonKey, Authorization: `Bearer ${session.accessToken}` };
+      if (options && options.body !== undefined) headers["Content-Type"] = "application/json";
+      if (options && options.prefer) headers.Prefer = options.prefer;
+      const response = await fetch(`${profileConfig.url}/rest/v1/${table}${query}`, {
+        method: options && options.method ? options.method : "GET",
+        headers,
+        body: options && options.body !== undefined ? JSON.stringify(options.body) : undefined
+      });
+      return readSupabaseResponse(response);
+    }
+    function clearProfileForm() {
+      document.getElementById("communityDisplayName").value = "";
+      document.getElementById("communityFormation").value = "";
+      document.getElementById("communityPhone").value = "";
+      document.getElementById("communityPhonePublic").checked = false;
+    }
+    function appendProfileCard(profile, phoneNumber) {
+      const card = document.createElement("article");
+      card.className = "community-profile-card";
+      const name = document.createElement("h3");
+      name.textContent = profile.display_name;
+      const formation = document.createElement("p");
+      formation.textContent = `Formation: ${profile.formation}`;
+      card.append(name, formation);
+      if (phoneNumber) {
+        const phone = document.createElement("p");
+        phone.className = "community-phone";
+        phone.textContent = `Phone: ${phoneNumber}`;
+        card.append(phone);
+      }
+      document.getElementById("communityProfileDirectory").append(card);
+    }
+    async function loadAllProfileRows(table, query) {
+      const pageSize = 100;
+      const rows = [];
+      let offset = 0;
+      while (true) {
+        const page = await profileRestRequest(table, `${query}&limit=${pageSize}&offset=${offset}`);
+        if (!Array.isArray(page)) throw new Error("Supabase returned profile data in an unexpected format.");
+        rows.push(...page);
+        if (page.length < pageSize) return rows;
+        offset += pageSize;
+      }
+    }
+    async function loadCommunityDirectory() {
+      directoryStatus.textContent = "Loading signed-in community profiles...";
+      const directory = document.getElementById("communityProfileDirectory");
+      directory.replaceChildren();
+      try {
+        const profiles = await loadAllProfileRows(
+          "touchline_profiles",
+          "?select=id,display_name,formation,updated_at&order=updated_at.desc"
+        );
+        const publicContacts = await loadAllProfileRows(
+          "touchline_profile_contacts",
+          "?select=user_id,phone_number&is_public=eq.true"
+        );
+        const phonesByUser = new Map(publicContacts.map((contact) => [contact.user_id, contact.phone_number]));
+        profiles.forEach((profile) => appendProfileCard(profile, phonesByUser.get(profile.id)));
+        directoryStatus.textContent = profiles.length
+          ? `Showing ${profiles.length} profile${profiles.length === 1 ? "" : "s"}. Phone numbers appear only when their owner opts in.`
+          : "No shared profiles yet. Save yours to appear in the directory.";
+      } catch (error) {
+        directory.replaceChildren();
+        const message = error instanceof Error ? error.message : "The community directory could not be loaded.";
+        directoryStatus.textContent = `Directory unavailable: ${message}`;
+      }
+    }
+    async function loadMyCommunityProfile() {
+      const session = await currentProfileSession();
+      const profileRows = await profileRestRequest(
+        "touchline_profiles",
+        `?select=display_name,formation&id=eq.${encodeURIComponent(session.userId)}&limit=1`
+      );
+      const contactRows = await profileRestRequest(
+        "touchline_profile_contacts",
+        `?select=phone_number,is_public&user_id=eq.${encodeURIComponent(session.userId)}&limit=1`
+      );
+      if (!Array.isArray(profileRows) || !Array.isArray(contactRows)) {
+        throw new Error("Supabase returned profile data in an unexpected format.");
+      }
+      if (profileRows[0]) {
+        document.getElementById("communityDisplayName").value = profileRows[0].display_name;
+        document.getElementById("communityFormation").value = profileRows[0].formation;
+      } else {
+        clearProfileForm();
+      }
+      document.getElementById("communityPhone").value = contactRows[0] ? contactRows[0].phone_number : "";
+      document.getElementById("communityPhonePublic").checked = Boolean(contactRows[0] && contactRows[0].is_public);
+    }
+    async function loadSignedInProfileData() {
+      try {
+        await loadMyCommunityProfile();
+        profileStatus.textContent = "Your saved profile is ready to edit.";
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Your profile could not be loaded.";
+        profileStatus.textContent = `Your profile could not be loaded: ${message}`;
+      }
+      await loadCommunityDirectory();
+    }
+    function setProfileAuthMode(mode) {
+      profileAuthMode = mode;
+      const isSignUp = mode === "signup";
+      ["profileSignInMode", "landingSignInMode"].forEach((id) => document.getElementById(id).classList.toggle("selected", !isSignUp));
+      ["profileSignUpMode", "landingSignUpMode"].forEach((id) => document.getElementById(id).classList.toggle("selected", isSignUp));
+      document.getElementById("profileAuthSubmit").textContent = isSignUp ? "Create account" : "Sign in";
+      document.getElementById("landingAuthSubmit").textContent = isSignUp ? "Sign up" : "Log in";
+      document.getElementById("profilePassword").autocomplete = isSignUp ? "new-password" : "current-password";
+      document.getElementById("landingPassword").autocomplete = isSignUp ? "new-password" : "current-password";
+      const modeHelp = isSignUp ? "Use an email you can verify. Supabase may require email confirmation." : "Enter your email and password to continue.";
+      profileAuthStatus.textContent = profileConfig ? modeHelp : "Sign-up and log-in are unavailable until the site owner configures Supabase.";
+      landingAuthStatus.textContent = profileConfig ? modeHelp : "Sign-up and log-in are unavailable until the site owner configures Supabase.";
+    }
+    document.getElementById("profileSignInMode").addEventListener("click", () => setProfileAuthMode("signin"));
+    document.getElementById("profileSignUpMode").addEventListener("click", () => setProfileAuthMode("signup"));
+    document.getElementById("landingSignInMode").addEventListener("click", () => setProfileAuthMode("signin"));
+    document.getElementById("landingSignUpMode").addEventListener("click", () => setProfileAuthMode("signup"));
+    document.getElementById("profileConfigForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      try {
+        const nextConfig = validateProfileConfig(
+          document.getElementById("profileSupabaseUrl").value,
+          document.getElementById("profileSupabaseKey").value
+        );
+        const changed = !profileConfig || profileConfig.url !== nextConfig.url || profileConfig.anonKey !== nextConfig.anonKey;
+        window.localStorage.setItem(profileConfigStorageKey, JSON.stringify(nextConfig));
+        if (changed && profileSession) {
+          window.sessionStorage.removeItem(profileSessionStorageKey);
+          profileSession = null;
+        }
+        profileConfig = nextConfig;
+        profileSetupPanel.open = false;
+        profileConfigStatus.textContent = "Connection settings saved in this browser. Sign in to load shared profiles; visitors need the shared config file.";
+        profileAuthStatus.textContent = changed ? "Supabase connection saved. Sign in to load shared profiles." : "Connection saved. Sign in to load shared profiles.";
+        updateProfilePanels();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Connection settings could not be saved.";
+        profileConfigStatus.textContent = `Connection not saved: ${message}`;
+      }
+    });
+    document.getElementById("profileClearConfig").addEventListener("click", () => {
+      if (profileSession) {
+        profileConfigStatus.textContent = "Sign out before forgetting the Supabase connection.";
+        return;
+      }
+      try {
+        window.localStorage.removeItem(profileConfigStorageKey);
+        profileConfig = null;
+        document.getElementById("profileSupabaseUrl").value = "";
+        document.getElementById("profileSupabaseKey").value = "";
+        profileSetupPanel.open = true;
+        profileConfigStatus.textContent = "Connection settings removed from this browser.";
+        updateProfilePanels();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Saved connection settings could not be removed.";
+        profileConfigStatus.textContent = `Connection settings could not be removed: ${message}`;
+      }
+    });
+    function navigateAfterAccess() {
+      const destination = requestedPage && requestedPage !== "auth" ? requestedPage : "home";
+      const requestedHash = window.location.hash;
+      const targetUrl = destination === "home"
+        ? `index.html${requestedHash}`
+        : `?page=${encodeURIComponent(destination)}${requestedHash}`;
+      if (new URL(targetUrl, window.location.href).href === window.location.href) {
+        window.location.reload();
+      } else {
+        window.location.href = targetUrl;
+      }
+    }
+    async function submitProfileAuth(email, password, statusElement, redirectAfterSignIn) {
+      statusElement.textContent = profileAuthMode === "signup" ? "Creating account..." : "Signing in...";
+      try {
+        const response = profileAuthMode === "signup"
+          ? await profileAuthRequest("signup", { email, password })
+          : await profileAuthRequest("token?grant_type=password", { email, password });
+        if (!response || !response.access_token) {
+          if (profileAuthMode === "signup" && response && response.user) {
+            statusElement.textContent = "Account created. Check your email to confirm it, then sign in.";
+            return;
+          }
+          throw new Error("Supabase did not return a sign-in session.");
+        }
+        storeProfileSession(response);
+        if (redirectAfterSignIn) {
+          window.sessionStorage.removeItem(guestPreviewStorageKey);
+          statusElement.textContent = "Signed in. Opening Touchline...";
+          navigateAfterAccess();
+          return;
+        }
+        statusElement.textContent = "Signed in. Loading your profile...";
+        await loadSignedInProfileData();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Account request failed.";
+        statusElement.textContent = `Account request failed: ${message}`;
+      }
+    }
+    document.getElementById("profileAuthForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      await submitProfileAuth(
+        document.getElementById("profileEmail").value.trim(),
+        document.getElementById("profilePassword").value,
+        profileAuthStatus,
+        false
+      );
+    });
+    document.getElementById("landingAuthForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      await submitProfileAuth(
+        document.getElementById("landingEmail").value.trim(),
+        document.getElementById("landingPassword").value,
+        landingAuthStatus,
+        true
+      );
+    });
+    document.getElementById("continueAsGuest").addEventListener("click", () => {
+      try {
+        window.sessionStorage.setItem(guestPreviewStorageKey, "true");
+        navigateAfterAccess();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Guest preview could not be opened.";
+        landingAuthStatus.textContent = `Guest preview unavailable: ${message}`;
+      }
+    });
+    document.getElementById("communityProfileForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const displayName = document.getElementById("communityDisplayName").value.trim();
+      const formation = document.getElementById("communityFormation").value.trim();
+      const phoneNumber = document.getElementById("communityPhone").value.trim();
+      const phoneIsPublic = document.getElementById("communityPhonePublic").checked;
+      if (!displayName || displayName.length > 32 || !formation || formation.length > 24) {
+        profileStatus.textContent = "Enter a display name (1–32 characters) and formation (1–24 characters).";
+        return;
+      }
+      if (phoneNumber && !/^\+?[0-9][0-9 ()-]{5,30}$/.test(phoneNumber)) {
+        profileStatus.textContent = "Use a phone number with digits, spaces, parentheses, hyphens, and an optional leading +.";
+        return;
+      }
+      if (phoneIsPublic && !phoneNumber) {
+        profileStatus.textContent = "Enter your phone number before choosing to show it to members.";
+        return;
+      }
+      profileStatus.textContent = "Saving your profile...";
+      try {
+        const session = await currentProfileSession();
+        await profileRestRequest("touchline_profiles?on_conflict=id", "", {
+          method: "POST",
+          prefer: "resolution=merge-duplicates,return=minimal",
+          body: { id: session.userId, display_name: displayName, formation }
+        });
+        if (phoneNumber) {
+          await profileRestRequest("touchline_profile_contacts?on_conflict=user_id", "", {
+            method: "POST",
+            prefer: "resolution=merge-duplicates,return=minimal",
+            body: { user_id: session.userId, phone_number: phoneNumber, is_public: phoneIsPublic }
+          });
+        } else {
+          await profileRestRequest(
+            "touchline_profile_contacts",
+            `?user_id=eq.${encodeURIComponent(session.userId)}`,
+            { method: "DELETE" }
+          );
+        }
+        profileStatus.textContent = "Profile saved. Formation is visible to signed-in members; phone visibility follows your opt-in setting.";
+        await loadCommunityDirectory();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Your profile could not be saved.";
+        profileStatus.textContent = `Profile save failed. Your previous profile or phone visibility may remain until a save succeeds; retry before assuming changes applied. ${message}`;
+      }
+    });
+    document.getElementById("communityProfileRefresh").addEventListener("click", loadCommunityDirectory);
+    document.getElementById("communityProfileRemove").addEventListener("click", async () => {
+      if (!window.confirm("Remove your formation and phone number from the community directory? Your account will remain.")) return;
+      try {
+        const session = await currentProfileSession();
+        await profileRestRequest(
+          "touchline_profiles",
+          `?id=eq.${encodeURIComponent(session.userId)}`,
+          { method: "DELETE" }
+        );
+        clearProfileForm();
+        profileStatus.textContent = "Your profile and phone number have been removed from the directory. Your account remains.";
+        await loadCommunityDirectory();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Your profile could not be removed.";
+        profileStatus.textContent = `Profile removal failed. Your existing directory entry may remain until removal succeeds. ${message}`;
+      }
+    });
+    document.getElementById("profileSignOut").addEventListener("click", async () => {
+      const session = profileSession;
+      if (!session) return;
+      let signOutMessage = "Signed out.";
+      try {
+        await profileAuthRequest("logout", {}, session.accessToken);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Supabase sign-out failed.";
+        signOutMessage = `Signed out on this device, but Supabase sign-out failed: ${message}`;
+      }
+      window.sessionStorage.removeItem(profileSessionStorageKey);
+      window.sessionStorage.removeItem(guestPreviewStorageKey);
+      profileSession = null;
+      updateProfilePanels();
+      clearProfileForm();
+      directoryStatus.textContent = "Sign in to view community profiles.";
+      document.getElementById("communityProfileDirectory").replaceChildren();
+      profileAuthStatus.textContent = signOutMessage;
+      window.location.href = "?page=auth";
+    });
+    restoreProfileSettings();
+    if (currentPage === "community" && profileSession && profileConfig) loadSignedInProfileData();
+
+    const chatStorageKey = "touchline-chat-demo-v1";
+    const chatLog = document.getElementById("chatLog");
+    const chatInput = document.getElementById("chatInput");
+    const chatStatus = document.getElementById("chatStatus");
+    function loadLocalChatMessages() {
+      try {
+        const serialized = window.localStorage.getItem(chatStorageKey);
+        if (!serialized) return [];
+        const parsed = JSON.parse(serialized);
+        if (!Array.isArray(parsed)) throw new Error("Saved chat has an invalid format.");
+        return parsed.map((message, index) => {
+          if (!message || typeof message.text !== "string" || typeof message.createdAt !== "string") {
+            throw new Error(`Saved chat message ${index + 1} is invalid.`);
+          }
+          const text = message.text.trim();
+          const createdAt = new Date(message.createdAt);
+          if (!text || text.length > 500 || Number.isNaN(createdAt.getTime())) {
+            throw new Error(`Saved chat message ${index + 1} is invalid.`);
+          }
+          return { text, createdAt: createdAt.toISOString() };
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Browser storage is unavailable.";
+        chatStatus.textContent = `Local chat could not be loaded: ${message}`;
+        return [];
+      }
+    }
+    let localChatMessages = loadLocalChatMessages();
+    function renderLocalChatMessages() {
+      chatLog.replaceChildren();
+      if (!localChatMessages.length) {
+        const empty = document.createElement("p");
+        empty.className = "chat-empty";
+        empty.textContent = "No messages yet. Send one below to try the local chat demo.";
+        chatLog.append(empty);
+        return;
+      }
+      localChatMessages.forEach((message) => {
+        const bubble = document.createElement("article");
+        bubble.className = "chat-message";
+        const meta = document.createElement("div");
+        meta.className = "chat-message-meta";
+        const author = document.createElement("span");
+        author.textContent = "You";
+        const time = document.createElement("time");
+        time.dateTime = message.createdAt;
+        time.textContent = new Date(message.createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        meta.append(author, time);
+        const content = document.createElement("p");
+        content.textContent = message.text;
+        bubble.append(meta, content);
+        chatLog.append(bubble);
+      });
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+    renderLocalChatMessages();
+    document.getElementById("chatForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) {
+        chatStatus.textContent = "Type a message before sending.";
+        chatInput.focus();
+        return;
+      }
+      if (text.length > 500) {
+        chatStatus.textContent = "Messages must be 500 characters or fewer.";
+        chatInput.focus();
+        return;
+      }
+      localChatMessages.push({ text, createdAt: new Date().toISOString() });
+      renderLocalChatMessages();
+      chatInput.value = "";
+      try {
+        window.localStorage.setItem(chatStorageKey, JSON.stringify(localChatMessages));
+        chatStatus.textContent = "Saved on this device. Other players cannot see it.";
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Browser storage is unavailable.";
+        chatStatus.textContent = `Message shown in this session but could not be saved: ${message}`;
+      }
+      chatInput.focus();
+    });
+    chatInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        document.getElementById("chatForm").requestSubmit();
+      }
+    });
+
+    const quizStorageKey = "touchline-daily-quiz-v1";
+    const quizQuestions = [
+      { prompt: "Which attribute abbreviation represents Shooting?", options: ["PAC", "SHO", "PAS", "DEF"], answerIndex: 1 },
+      { prompt: "What does OVR mean on a player card?", options: ["Overall rating", "Outfield value ranking", "Opponent victory record", "Overtime rating"], answerIndex: 0 },
+      { prompt: "Which position is a central defensive midfielder?", options: ["CAM", "ST", "CDM", "LW"], answerIndex: 2 },
+      { prompt: "Which attribute abbreviation represents Pace?", options: ["Passing", "Physicality", "Defending", "Pace"], answerIndex: 3 },
+      { prompt: "Which attribute abbreviation represents Dribbling?", options: ["DRI", "PHY", "SHO", "DEF"], answerIndex: 0 },
+      { prompt: "What position does GK mean?", options: ["Centre-back", "Goalkeeper", "Striker", "Right midfielder"], answerIndex: 1 },
+      { prompt: "Which of these is a centre-back position?", options: ["ST", "CAM", "CB", "LW"], answerIndex: 2 },
+      { prompt: "Which attribute abbreviation represents Physicality?", options: ["Passing", "PHY", "Dribbling", "Pace"], answerIndex: 1 }
+    ];
+    function quizDateKey(date) {
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${date.getFullYear()}-${month}-${day}`;
+    }
+    const quizToday = quizDateKey(new Date());
+    const quizQuestionSeed = Array.from(quizToday).reduce((seed, character) => (seed * 31 + character.charCodeAt(0)) >>> 0, 7);
+    const todaysQuizQuestion = quizQuestions[quizQuestionSeed % quizQuestions.length];
+    function emptyQuizProgress() {
+      return { lastPlayedDate: "", streak: 0, bestStreak: 0, totalPlayed: 0, totalCorrect: 0, xp: 0, lastAnswerIndex: -1, lastWasCorrect: false };
+    }
+    function loadQuizProgress() {
+      try {
+        const serialized = window.localStorage.getItem(quizStorageKey);
+        if (!serialized) return emptyQuizProgress();
+        const saved = JSON.parse(serialized);
+        if (!saved || typeof saved !== "object" || Array.isArray(saved)) throw new Error("Saved quiz progress has an invalid format.");
+        const countKeys = ["streak", "bestStreak", "totalPlayed", "totalCorrect", "xp"];
+        countKeys.forEach((key) => {
+          if (!Number.isInteger(saved[key]) || saved[key] < 0) throw new Error("Saved quiz progress contains an invalid score.");
+        });
+        if (typeof saved.lastPlayedDate !== "string" ||
+            (saved.lastPlayedDate && !/^\d{4}-\d{2}-\d{2}$/.test(saved.lastPlayedDate)) ||
+            !Number.isInteger(saved.lastAnswerIndex) ||
+            typeof saved.lastWasCorrect !== "boolean") {
+          throw new Error("Saved quiz progress is incomplete.");
+        }
+        return {
+          lastPlayedDate: saved.lastPlayedDate,
+          streak: saved.streak,
+          bestStreak: saved.bestStreak,
+          totalPlayed: saved.totalPlayed,
+          totalCorrect: saved.totalCorrect,
+          xp: saved.xp,
+          lastAnswerIndex: saved.lastAnswerIndex,
+          lastWasCorrect: saved.lastWasCorrect
+        };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Browser storage is unavailable.";
+        document.getElementById("quizStorageStatus").textContent = `Saved quiz progress could not be loaded: ${message}`;
+        return emptyQuizProgress();
+      }
+    }
+    let quizProgress = loadQuizProgress();
+    function activeQuizStreak() {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      return quizProgress.lastPlayedDate === quizToday || quizProgress.lastPlayedDate === quizDateKey(yesterday)
+        ? quizProgress.streak
+        : 0;
+    }
+    function renderQuizBadges() {
+      const badges = [
+        { name: "First answer", description: "Complete one daily quiz", earned: quizProgress.totalPlayed >= 1 },
+        { name: "3-day streak", description: "Play three days in a row", earned: quizProgress.bestStreak >= 3 },
+        { name: "Week player", description: "Play seven days in a row", earned: quizProgress.bestStreak >= 7 },
+        { name: "Quiz pro", description: "Get ten answers right", earned: quizProgress.totalCorrect >= 10 }
+      ];
+      const container = document.getElementById("quizBadges");
+      container.replaceChildren();
+      badges.forEach((badge) => {
+        const card = document.createElement("article");
+        card.className = `quiz-badge${badge.earned ? " earned" : ""}`;
+        const name = document.createElement("strong");
+        name.textContent = `${badge.earned ? "✓ " : ""}${badge.name}`;
+        const description = document.createElement("span");
+        description.textContent = badge.description;
+        card.append(name, description);
+        container.append(card);
+      });
+    }
+    function renderDailyQuiz() {
+      document.getElementById("quizCurrentStreak").textContent = String(activeQuizStreak());
+      document.getElementById("quizBestStreak").textContent = String(quizProgress.bestStreak);
+      document.getElementById("quizCorrectCount").textContent = String(quizProgress.totalCorrect);
+      document.getElementById("quizXp").textContent = String(quizProgress.xp);
+      document.getElementById("quizQuestionDate").textContent = new Date().toLocaleDateString(undefined, {
+        weekday: "long", month: "long", day: "numeric"
+      });
+      document.getElementById("quizPrompt").textContent = todaysQuizQuestion.prompt;
+      const options = document.getElementById("quizOptions");
+      const legend = options.querySelector("legend");
+      options.replaceChildren(legend);
+      const answeredToday = quizProgress.lastPlayedDate === quizToday;
+      todaysQuizQuestion.options.forEach((optionText, index) => {
+        const label = document.createElement("label");
+        label.className = "quiz-option";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "quizAnswer";
+        input.value = String(index);
+        input.checked = answeredToday && quizProgress.lastAnswerIndex === index;
+        input.disabled = answeredToday;
+        const text = document.createElement("span");
+        text.textContent = optionText;
+        label.append(input, text);
+        options.append(label);
+      });
+      const feedback = document.getElementById("quizFeedback");
+      feedback.className = "quiz-feedback";
+      if (answeredToday) {
+        const correctAnswer = todaysQuizQuestion.options[todaysQuizQuestion.answerIndex];
+        feedback.textContent = quizProgress.lastWasCorrect
+          ? "Correct! You earned 10 demo XP. Come back tomorrow for another question."
+          : `Not quite. The answer was ${correctAnswer}. You earned 5 demo XP for playing.`;
+        feedback.classList.add(quizProgress.lastWasCorrect ? "correct" : "incorrect");
+      } else {
+        feedback.textContent = "Choose carefully—today’s answer can only be locked in once.";
+      }
+      const submit = document.getElementById("quizSubmit");
+      submit.disabled = answeredToday;
+      submit.textContent = answeredToday ? "Come back tomorrow" : "Lock in answer";
+      renderQuizBadges();
+    }
+    renderDailyQuiz();
+    document.getElementById("dailyQuizForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (quizProgress.lastPlayedDate === quizToday) return;
+      const selectedAnswer = document.querySelector('input[name="quizAnswer"]:checked');
+      if (!selectedAnswer) {
+        document.getElementById("quizFeedback").textContent = "Choose an answer before submitting.";
+        return;
+      }
+      const selectedIndex = Number(selectedAnswer.value);
+      const isCorrect = selectedIndex === todaysQuizQuestion.answerIndex;
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const nextStreak = quizProgress.lastPlayedDate === quizDateKey(yesterday) ? quizProgress.streak + 1 : 1;
+      quizProgress = {
+        lastPlayedDate: quizToday,
+        streak: nextStreak,
+        bestStreak: Math.max(quizProgress.bestStreak, nextStreak),
+        totalPlayed: quizProgress.totalPlayed + 1,
+        totalCorrect: quizProgress.totalCorrect + (isCorrect ? 1 : 0),
+        xp: quizProgress.xp + (isCorrect ? 10 : 5),
+        lastAnswerIndex: selectedIndex,
+        lastWasCorrect: isCorrect
+      };
+      renderDailyQuiz();
+      try {
+        window.localStorage.setItem(quizStorageKey, JSON.stringify(quizProgress));
+        document.getElementById("quizStorageStatus").textContent = "Progress saved in this browser only.";
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Browser storage is unavailable.";
+        document.getElementById("quizStorageStatus").textContent = `Progress is only in this session and could not be saved: ${message}`;
+      }
+    });
+
+    const cardStorageKey = "touchline-player-cards-v1";
+    const statNames = ["PAC", "SHO", "PAS", "DRI", "DEF", "PHY"];
+    function normalizeCardText(value) {
+      return String(value == null ? "" : value).trim().replace(/\s+/g, " ");
+    }
+    function readCardInteger(value, label, min, max) {
+      const text = String(value == null ? "" : value).trim();
+      if (!/^\d+$/.test(text)) throw new Error(`${label} must be a whole number.`);
+      const number = Number(text);
+      if (number < min || number > max) throw new Error(`${label} must be between ${min} and ${max}.`);
+      return number;
+    }
+    function cardId(event, name, rating) {
+      return [event, name, rating].map((part) => normalizeCardText(part).toLowerCase()).join("|");
+    }
+    function normalizePlayerCard(source, label) {
+      const event = normalizeCardText(source.event);
+      const name = normalizeCardText(source.name);
+      const position = normalizeCardText(source.position).toUpperCase();
+      if (!event || event.length > 80) throw new Error(`${label}: event must be 1–80 characters.`);
+      if (!name || name.length > 80) throw new Error(`${label}: player name must be 1–80 characters.`);
+      if (!/^[A-Z0-9][A-Z0-9 ,/-]{0,19}$/.test(position)) throw new Error(`${label}: position is invalid.`);
+      const rating = readCardInteger(source.rating, `${label} OVR`, 1, 150);
+      const stats = {};
+      statNames.forEach((stat) => {
+        stats[stat] = readCardInteger(source.stats && source.stats[stat], `${label} ${stat}`, 0, 300);
+      });
+      return { id: cardId(event, name, rating), event, name, rating, position, stats };
+    }
+    const defaultPlayers = [
+      { event: "Stellar Icons: Sagittarius", name: "Michaël Essien", rating: 124, position: "CDM", stats: { PAC: 147, SHO: 131, PAS: 136, DRI: 144, DEF: 153, PHY: 151 } },
+      { event: "Stellar Icons: Sagittarius", name: "Zico", rating: 124, position: "CAM", stats: { PAC: 158, SHO: 159, PAS: 154, DRI: 158, DEF: 113, PHY: 127 } },
+      { event: "Stellar Icons: Sagittarius", name: "Pelé", rating: 124, position: "CAM", stats: { PAC: 157, SHO: 158, PAS: 153, DRI: 157, DEF: 117, PHY: 132 } },
+      { event: "Stellar Icons: Sagittarius", name: "Mario Kempes", rating: 124, position: "ST", stats: { PAC: 160, SHO: 157, PAS: 140, DRI: 154, DEF: 94, PHY: 148 } },
+      { event: "Community report", name: "Kylian Mbappé", rating: 123, position: "ST", stats: { PAC: null, SHO: null, PAS: null, DRI: null, DEF: null, PHY: null } }
+    ].map((card) => {
+      if (card.name === "Kylian Mbappé") {
+        return { id: cardId(card.event, card.name, card.rating), event: card.event, name: card.name, rating: card.rating, position: card.position, stats: null };
+      }
+      return normalizePlayerCard(card, "Built-in card");
+    });
+    function loadSavedPlayerCards() {
+      let serialized;
+      try {
+        serialized = window.localStorage.getItem(cardStorageKey);
+      } catch (error) {
+        showToast("Browser storage is unavailable; imported cards will not persist after reload.");
+        return [];
+      }
+      if (!serialized) return [];
+      let saved;
+      try {
+        saved = JSON.parse(serialized);
+      } catch (error) {
+        showToast("Saved card data is unreadable. Import a valid CSV to replace it.");
+        return [];
+      }
+      if (!Array.isArray(saved)) {
+        showToast("Saved card data has an invalid format. Import a valid CSV to replace it.");
+        return [];
+      }
+      try {
+        return saved.map((card, index) => normalizePlayerCard(card, `Saved card ${index + 1}`));
+      } catch (error) {
+        showToast(`Saved card data could not be loaded: ${error.message}`);
+        return [];
+      }
+    }
+    let savedPlayerCards = loadSavedPlayerCards();
+    const players = new Map(defaultPlayers.map((card) => [card.id, card]));
+    savedPlayerCards.forEach((card) => players.set(card.id, card));
+    const playerA = document.getElementById("playerA");
+    const playerB = document.getElementById("playerB");
+    function renderLatestCards() {
+      const grid = document.getElementById("latestCardsGrid");
+      const emptyState = document.getElementById("latestCardsEmpty");
+      const latestCards = savedPlayerCards.slice(-5).reverse();
+      grid.replaceChildren();
+      emptyState.style.display = latestCards.length ? "none" : "block";
+      latestCards.forEach((card) => {
+        const article = document.createElement("article");
+        article.className = "latest-card";
+        const top = document.createElement("div");
+        top.className = "latest-card-top";
+        const rating = document.createElement("span");
+        rating.textContent = `OVR ${card.rating}`;
+        const event = document.createElement("span");
+        event.className = "latest-card-event";
+        event.textContent = card.event;
+        top.append(rating, event);
+        const name = document.createElement("h3");
+        name.textContent = card.name;
+        const position = document.createElement("div");
+        position.className = "latest-card-position";
+        position.textContent = card.position;
+        const stats = document.createElement("div");
+        stats.className = "latest-card-stats";
+        stats.textContent = `PAC ${card.stats.PAC} · SHO ${card.stats.SHO}`;
+        const compareLink = document.createElement("a");
+        compareLink.className = "text-link";
+        compareLink.href = `?page=comparison&player=${encodeURIComponent(card.id)}`;
+        compareLink.textContent = "Compare card →";
+        article.append(top, name, position, stats, compareLink);
+        grid.append(article);
+      });
+    }
+    function populatePlayerSelect(select, fallbackId) {
+      const selectedId = select.value;
+      const groups = new Map();
+      players.forEach((card) => {
+        if (!groups.has(card.event)) {
+          const group = document.createElement("optgroup");
+          group.label = card.event;
+          groups.set(card.event, group);
+          select.append(group);
+        }
+        const option = document.createElement("option");
+        option.value = card.id;
+        option.textContent = `${card.name} · OVR ${card.rating} · ${card.position}`;
+        groups.get(card.event).append(option);
+      });
+      select.replaceChildren(...groups.values());
+      select.value = players.has(selectedId) ? selectedId : fallbackId;
+    }
+    function renderComparison() {
+      const first = players.get(playerA.value);
+      const second = players.get(playerB.value);
+      if (!first || !second) return;
+      document.getElementById("ratingA").textContent = `OVR ${first.rating} · ${first.position}`;
+      document.getElementById("ratingB").textContent = `OVR ${second.rating} · ${second.position}`;
+      document.getElementById("tokenA").textContent = first.position;
+      document.getElementById("tokenB").textContent = second.position;
+      if (!first.stats || !second.stats) {
+        const missing = [first, second].filter((card) => !card.stats).map((card) => card.name).join(" and ");
+        const note = document.createElement("p");
+        note.className = "comparison-note";
+        note.textContent = `Attributes for ${missing} have not been verified yet.`;
+        document.getElementById("comparisonStats").replaceChildren(note);
+        return;
+      }
+      document.getElementById("comparisonStats").innerHTML = statNames.map((stat) => {
+        const a = first.stats[stat];
+        const b = second.stats[stat];
+        return `<div><div class="compare-stat"><span class="compare-value ${a >= b ? "winner" : ""}">${a}</span><div class="stat-track"><span class="left-bar" style="width:${a / 300 * 50}%"></span><span class="right-bar" style="width:${b / 300 * 50}%"></span></div><span class="compare-value ${b > a ? "winner" : ""}">${b}</span></div><div class="stat-name">${stat}</div></div>`;
+      }).join("");
+    }
+    populatePlayerSelect(playerA, defaultPlayers[0].id);
+    populatePlayerSelect(playerB, defaultPlayers[1].id);
+    const requestedPlayer = new URLSearchParams(window.location.search).get("player");
+    if (currentPage === "comparison" && requestedPlayer && players.has(requestedPlayer)) {
+      playerA.value = requestedPlayer;
+    }
+    renderLatestCards();
+    playerA.addEventListener("change", renderComparison);
+    playerB.addEventListener("change", renderComparison);
+    renderComparison();
+
+    function parseCsvRows(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+      let closedQuote = false;
+      const source = text.replace(/^\uFEFF/, "");
+      for (let index = 0; index < source.length; index++) {
+        const character = source[index];
+        if (inQuotes) {
+          if (character === '"' && source[index + 1] === '"') {
+            field += '"';
+            index++;
+          } else if (character === '"') {
+            inQuotes = false;
+            closedQuote = true;
+          } else {
+            field += character;
+          }
+        } else if (character === '"' && field.trim() === "") {
+          field = "";
+          inQuotes = true;
+        } else if (character === ",") {
+          row.push(field);
+          field = "";
+          closedQuote = false;
+        } else if (character === "\r" || character === "\n") {
+          row.push(field);
+          if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+          row = [];
+          field = "";
+          closedQuote = false;
+          if (character === "\r" && source[index + 1] === "\n") index++;
+        } else {
+          if (closedQuote && character.trim() !== "") throw new Error("CSV has unexpected text after a quoted value.");
+          if (!closedQuote) field += character;
+        }
+      }
+      if (inQuotes) throw new Error("CSV contains a quoted value that was not closed.");
+      if (field.length || row.length) {
+        row.push(field);
+        if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+      }
+      return rows;
+    }
+    function parsePlayerCardsCsv(text) {
+      const rows = parseCsvRows(text);
+      if (rows.length < 2) throw new Error("CSV needs a header row and at least one card.");
+      const headers = rows[0].map((header) => header.trim().toLowerCase());
+      const columns = ["event", "name", "ovr", "position", "pac", "sho", "pas", "dri", "def", "phy"];
+      const indexes = {};
+      columns.forEach((column) => {
+        indexes[column] = headers.indexOf(column);
+        if (indexes[column] < 0) throw new Error(`CSV is missing the required "${column}" column.`);
+      });
+      const imported = rows.slice(1).map((cells, rowIndex) => {
+        const rowNumber = rowIndex + 2;
+        const record = {
+          event: cells[indexes.event],
+          name: cells[indexes.name],
+          rating: cells[indexes.ovr],
+          position: cells[indexes.position],
+          stats: {
+            PAC: cells[indexes.pac],
+            SHO: cells[indexes.sho],
+            PAS: cells[indexes.pas],
+            DRI: cells[indexes.dri],
+            DEF: cells[indexes.def],
+            PHY: cells[indexes.phy]
+          }
+        };
+        return normalizePlayerCard(record, `CSV row ${rowNumber}`);
+      });
+      const ids = new Set();
+      imported.forEach((card) => {
+        if (ids.has(card.id)) throw new Error(`CSV contains a duplicate card: ${card.name}, ${card.rating} OVR (${card.event}).`);
+        ids.add(card.id);
+      });
+      return imported;
+    }
+    function importPlayerCards(imported) {
+      const merged = new Map(savedPlayerCards.map((card) => [card.id, card]));
+      imported.forEach((card) => {
+        merged.delete(card.id);
+        merged.set(card.id, card);
+      });
+      const updatedSavedCards = [...merged.values()];
+      try {
+        window.localStorage.setItem(cardStorageKey, JSON.stringify(updatedSavedCards));
+      } catch (error) {
+        throw new Error("Cards could not be saved in this browser. Check available storage and try again.");
+      }
+      savedPlayerCards = updatedSavedCards;
+      imported.forEach((card) => players.set(card.id, card));
+      renderLatestCards();
+      populatePlayerSelect(playerA, defaultPlayers[0].id);
+      populatePlayerSelect(playerB, defaultPlayers[1].id);
+      renderComparison();
+      const status = `Imported ${imported.length} card${imported.length === 1 ? "" : "s"}. Saved in this browser.`;
+      document.getElementById("cardImportStatus").textContent = status;
+      showToast(status);
+    }
+    document.getElementById("importCardsButton").addEventListener("click", () => {
+      document.getElementById("cardCsvInput").click();
+    });
+    document.getElementById("cardCsvInput").addEventListener("change", (event) => {
+      const input = event.currentTarget;
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith(".csv")) {
+        showToast("Choose a .csv file.");
+        input.value = "";
+        return;
+      }
+      if (file.size > 1024 * 1024) {
+        showToast("CSV files must be 1 MB or smaller.");
+        input.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        try {
+          if (typeof reader.result !== "string") throw new Error("The CSV file could not be read as text.");
+          importPlayerCards(parsePlayerCardsCsv(reader.result));
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "The CSV could not be imported.";
+          document.getElementById("cardImportStatus").textContent = `Import failed: ${message}`;
+          showToast(`Import failed: ${message}`);
+        } finally {
+          input.value = "";
+        }
+      });
+      reader.addEventListener("error", () => {
+        input.value = "";
+        document.getElementById("cardImportStatus").textContent = "Import failed: the CSV file could not be read.";
+        showToast("The CSV file could not be read.");
+      });
+      reader.readAsText(file);
+    });
+    const fileInput = document.getElementById("teamImage");
+    const uploadBox = document.getElementById("uploadBox");
+    const uploadPreview = document.getElementById("uploadPreview");
+    let hasImage = false;
+    document.getElementById("uploadTrigger").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (file) loadImage(file);
+    });
+    function loadImage(file) {
+      if (!file.type.startsWith("image/")) {
+        showToast("Please choose a PNG, JPG, or WebP image.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        uploadPreview.src = reader.result;
+        uploadPreview.style.display = "block";
+        document.getElementById("uploadIcon").style.display = "none";
+        document.getElementById("uploadTitle").textContent = file.name;
+        document.getElementById("uploadHint").textContent = "Image loaded locally for this demo.";
+        document.getElementById("uploadTrigger").textContent = "Choose a different image";
+        uploadBox.classList.add("has-image");
+        hasImage = true;
+        document.getElementById("evaluationResult").style.display = "none";
+      });
+      reader.addEventListener("error", () => showToast("Couldn't read that image. Please try another file."));
+      reader.readAsDataURL(file);
+    }
+    ["dragenter", "dragover"].forEach((eventName) => uploadBox.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      uploadBox.classList.add("dragging");
+    }));
+    ["dragleave", "drop"].forEach((eventName) => uploadBox.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      uploadBox.classList.remove("dragging");
+    }));
+    uploadBox.addEventListener("drop", (event) => {
+      const file = event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) loadImage(file);
+    });
+    document.getElementById("evaluateButton").addEventListener("click", () => {
+      const result = document.getElementById("evaluationResult");
+      result.style.display = "block";
+      if (!hasImage) {
+        document.getElementById("resultScore").textContent = "— / 100";
+        document.getElementById("resultCopy").textContent = "Choose a squad screenshot first. Real AI analysis isn't connected in this demo.";
+        showToast("Add a squad image to try the demo rating.");
+        return;
+      }
+      const score = 78 + Math.floor(Math.random() * 18);
+      document.getElementById("resultScore").textContent = `${score} / 100`;
+      document.getElementById("resultCopy").textContent = score > 88
+        ? "Strong-looking squad! This sample score is a UI preview, not image analysis."
+        : "Nice foundation. This sample score is a UI preview, not image analysis.";
+      showToast("Demo squad rating generated. AI analysis is not connected yet.");
+    });
+
+    const beatToggle = document.getElementById("beatToggle");
+    const beatVolume = document.getElementById("beatVolume");
+    const beatStatus = document.getElementById("beatStatus");
+    let beatAudioContext = null;
+    let beatMasterGain = null;
+    let beatNoiseBuffer = null;
+    let beatTimer = null;
+    let beatStep = 0;
+    let beatBar = 0;
+    let beatNextTime = 0;
+    let beatIsPlaying = false;
+    let beatDistortionCurve = null;
+    function beatVolumeLevel() {
+      return Number(beatVolume.value) / 100 * 0.38;
+    }
+    function createBeatAudio() {
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextConstructor) throw new Error("This browser does not support Web Audio.");
+      beatAudioContext = new AudioContextConstructor();
+      beatMasterGain = beatAudioContext.createGain();
+      beatMasterGain.gain.value = 0;
+      const compressor = beatAudioContext.createDynamicsCompressor();
+      compressor.threshold.value = -20;
+      compressor.ratio.value = 6;
+      beatMasterGain.connect(compressor);
+      compressor.connect(beatAudioContext.destination);
+      beatDistortionCurve = new Float32Array(44100);
+      for (let index = 0; index < beatDistortionCurve.length; index++) {
+        const x = index * 2 / (beatDistortionCurve.length - 1) - 1;
+        beatDistortionCurve[index] = Math.tanh(4 * x);
+      }
+      const frameCount = Math.floor(beatAudioContext.sampleRate);
+      beatNoiseBuffer = beatAudioContext.createBuffer(1, frameCount, beatAudioContext.sampleRate);
+      const noise = beatNoiseBuffer.getChannelData(0);
+      for (let index = 0; index < frameCount; index++) noise[index] = Math.random() * 2 - 1;
+    }
+    function scheduleKick(time) {
+      const oscillator = beatAudioContext.createOscillator();
+      const envelope = beatAudioContext.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(135, time);
+      oscillator.frequency.exponentialRampToValueAtTime(48, time + 0.13);
+      envelope.gain.setValueAtTime(0.72, time);
+      envelope.gain.exponentialRampToValueAtTime(0.001, time + 0.23);
+      oscillator.connect(envelope);
+      envelope.connect(beatMasterGain);
+      oscillator.start(time);
+      oscillator.stop(time + 0.24);
+    }
+    function scheduleNoiseHit(time, duration, cutoff, level) {
+      const source = beatAudioContext.createBufferSource();
+      const filter = beatAudioContext.createBiquadFilter();
+      const envelope = beatAudioContext.createGain();
+      source.buffer = beatNoiseBuffer;
+      filter.type = "highpass";
+      filter.frequency.value = cutoff;
+      envelope.gain.setValueAtTime(level, time);
+      envelope.gain.exponentialRampToValueAtTime(0.001, time + duration);
+      source.connect(filter);
+      filter.connect(envelope);
+      envelope.connect(beatMasterGain);
+      source.start(time);
+      source.stop(time + duration);
+    }
+    function scheduleBass(time, frequency) {
+      const oscillator = beatAudioContext.createOscillator();
+      const filter = beatAudioContext.createBiquadFilter();
+      const envelope = beatAudioContext.createGain();
+      oscillator.type = "triangle";
+      oscillator.frequency.setValueAtTime(frequency / 2, time);
+      filter.type = "lowpass";
+      filter.frequency.value = 180;
+      envelope.gain.setValueAtTime(0.001, time);
+      envelope.gain.linearRampToValueAtTime(0.26, time + 0.025);
+      envelope.gain.exponentialRampToValueAtTime(0.001, time + 0.19);
+      oscillator.connect(filter);
+      filter.connect(envelope);
+      envelope.connect(beatMasterGain);
+      oscillator.start(time);
+      oscillator.stop(time + 0.2);
+    }
+    function scheduleGuitarChord(time, rootMidi, duration, level) {
+      const notes = [rootMidi, rootMidi + 7, rootMidi + 12];
+      notes.forEach((note, index) => {
+        const oscillator = beatAudioContext.createOscillator();
+        const voiceGain = beatAudioContext.createGain();
+        const distortion = beatAudioContext.createWaveShaper();
+        const tone = beatAudioContext.createBiquadFilter();
+        const envelope = beatAudioContext.createGain();
+        oscillator.type = "sawtooth";
+        oscillator.frequency.setValueAtTime(440 * Math.pow(2, (note - 69) / 12), time);
+        oscillator.detune.value = index === 1 ? -5 : index === 2 ? 5 : 0;
+        distortion.curve = beatDistortionCurve;
+        distortion.oversample = "4x";
+        tone.type = "lowpass";
+        tone.frequency.value = 2400;
+        voiceGain.gain.value = 0.18 * level;
+        envelope.gain.setValueAtTime(0.001, time);
+        envelope.gain.linearRampToValueAtTime(0.42, time + 0.018);
+        envelope.gain.exponentialRampToValueAtTime(0.001, time + duration);
+        oscillator.connect(voiceGain);
+        voiceGain.connect(distortion);
+        distortion.connect(tone);
+        tone.connect(envelope);
+        envelope.connect(beatMasterGain);
+        oscillator.start(time);
+        oscillator.stop(time + duration + 0.01);
+      });
+    }
+    function scheduleBeatStep(time, step, bar) {
+      const roots = [40, 43, 45, 38];
+      const rootMidi = roots[bar % roots.length];
+      if (step === 0 || step === 4 || step === 8 || step === 12 || step === 6 || step === 14) scheduleKick(time);
+      if (step === 4 || step === 12) scheduleNoiseHit(time, 0.2, 1100, 0.2);
+      if (step % 2 === 0) scheduleNoiseHit(time, 0.055, 7200, step % 4 === 0 ? 0.075 : 0.05);
+      if (step === 7 || step === 15) scheduleNoiseHit(time, 0.035, 8000, 0.025);
+      if (step === 0) scheduleNoiseHit(time, 0.8, 4800, 0.13);
+      if (step === 0 || step === 4 || step === 8 || step === 12) {
+        const accents = [1, 0.72, 0.88, 0.76];
+        const beat = step / 4;
+        scheduleBass(time, 440 * Math.pow(2, (rootMidi - 69) / 12));
+        scheduleGuitarChord(time, rootMidi, 0.25, accents[beat]);
+      }
+      if (step === 2 || step === 6 || step === 10 || step === 14) {
+        scheduleGuitarChord(time, rootMidi, 0.11, 0.32);
+      }
+    }
+    function runBeatScheduler() {
+      if (!beatIsPlaying || !beatAudioContext) return;
+      const now = beatAudioContext.currentTime;
+      if (beatNextTime < now - 0.25) {
+        beatNextTime = now + 0.04;
+        beatStep = 0;
+        beatBar = 0;
+      }
+      const lookAhead = now + 0.12;
+      const stepDuration = 60 / 170 / 4;
+      while (beatNextTime < lookAhead) {
+        scheduleBeatStep(beatNextTime, beatStep, beatBar);
+        beatNextTime += stepDuration;
+        beatStep++;
+        if (beatStep === 16) {
+          beatStep = 0;
+          beatBar = (beatBar + 1) % 4;
+        }
+      }
+      beatTimer = window.setTimeout(runBeatScheduler, 25);
+    }
+    async function startBeat() {
+      if (!beatAudioContext || beatAudioContext.state === "closed") createBeatAudio();
+      if (beatAudioContext.state === "suspended") await beatAudioContext.resume();
+      beatMasterGain.gain.cancelScheduledValues(beatAudioContext.currentTime);
+      beatMasterGain.gain.setTargetAtTime(beatVolumeLevel(), beatAudioContext.currentTime, 0.025);
+      beatStep = 0;
+      beatBar = 0;
+      beatNextTime = beatAudioContext.currentTime + 0.04;
+      beatIsPlaying = true;
+      beatToggle.textContent = "Pause beat";
+      beatToggle.setAttribute("aria-pressed", "true");
+      beatStatus.textContent = "Playing the original stadium-rock beat.";
+      runBeatScheduler();
+    }
+    function stopBeat() {
+      beatIsPlaying = false;
+      window.clearTimeout(beatTimer);
+      beatTimer = null;
+      if (beatAudioContext && beatMasterGain && beatAudioContext.state !== "closed") {
+        beatMasterGain.gain.cancelScheduledValues(beatAudioContext.currentTime);
+        beatMasterGain.gain.setTargetAtTime(0, beatAudioContext.currentTime, 0.025);
+      }
+      beatToggle.textContent = "Play beat";
+      beatToggle.setAttribute("aria-pressed", "false");
+      beatStatus.textContent = "Beat is paused.";
+    }
+    beatToggle.addEventListener("click", async () => {
+      if (beatIsPlaying) {
+        stopBeat();
+        return;
+      }
+      beatStatus.textContent = "Starting beat...";
+      try {
+        await startBeat();
+      } catch (error) {
+        stopBeat();
+        const message = error instanceof Error ? error.message : "Audio could not be started.";
+        beatStatus.textContent = `Beat unavailable: ${message}`;
+      }
+    });
+    beatVolume.addEventListener("input", () => {
+      document.getElementById("beatVolumeValue").textContent = `${beatVolume.value}%`;
+      if (beatIsPlaying && beatAudioContext && beatMasterGain) {
+        beatMasterGain.gain.setTargetAtTime(beatVolumeLevel(), beatAudioContext.currentTime, 0.025);
+      }
+    });
+    window.addEventListener("pagehide", stopBeat);
+  </script>
+</body>
+</html>
