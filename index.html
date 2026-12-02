@@ -159,7 +159,9 @@
     .beat-volume-row output { min-width: 32px; color: var(--lime); text-align: right; }
     #beatVolume { width: 100%; accent-color: var(--lime); }
     #beatToggle { width: 100%; }
-    .profile { display: flex; align-items: center; gap: 10px; padding-left: 4px; }
+    .profile { display: flex; align-items: center; gap: 10px; padding-left: 4px; border-radius: 10px; color: inherit; text-decoration: none; transition: background .18s ease; }
+    .profile:hover { background: #1c2318; }
+    .profile:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
     .profile-name { font-size: 12px; font-weight: 700; }
     .profile-rank { margin-top: 1px; color: var(--muted); font-size: 10px; }
     .avatar { display: grid; width: 31px; height: 31px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: linear-gradient(140deg, #9fb6fa, #536989); color: #fff; font-size: 10px; font-weight: 800; }
@@ -592,6 +594,35 @@
       .quiz-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .quiz-question-card { padding: 12px; }
     }
+  
+    body[data-page="announcements"] .welcome-row,
+    body[data-page="announcements"] .hero,
+    body[data-page="announcements"] #latestCards,
+    body[data-page="announcements"] .stats-grid,
+    body[data-page="announcements"] .home-tools,
+    body[data-page="announcements"] .dashboard-grid,
+    body[data-page="announcements"] .lower-grid,
+    body[data-page="announcements"] .chatroom-panel,
+    body[data-page="announcements"] #dailyQuizPage,
+    body[data-page="announcements"] #communityProfilesPage,
+    body[data-page="announcements"] .auth-landing,
+    body[data-page="announcements"] .footer-note { display: none; }
+    body[data-page="announcements"] #announcementsPage { display: block; }
+    #announcementsPage { display: none; margin-top: 0; }
+    .announcement-summary { margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.6; }
+    .announcement-feature { margin: 0 18px 12px; padding: 15px; border: 1px solid #53633e; border-left: 3px solid var(--lime); border-radius: 12px; background: radial-gradient(circle at 100% 0, #35452a 0, transparent 45%), linear-gradient(145deg, #222b1d, #191d18); }
+    .announcement-feature-meta, .announcement-card-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 8px; }
+    .announcement-label { color: var(--lime); font-size: 8px; font-weight: 850; letter-spacing: .9px; }
+    .announcement-feature h2, .announcement-card h2 { margin: 9px 0 5px; font-size: 14px; }
+    .announcement-feature p, .announcement-card p { margin: 0; color: #b7c0b0; font-size: 10px; line-height: 1.65; }
+    .announcement-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; padding: 0 18px 14px; }
+    .announcement-card { padding: 13px; border: 1px solid #30372d; border-radius: 11px; background: #1d221c; }
+    .announcement-note { margin: 0; padding: 0 18px 17px; color: var(--muted); font-size: 8px; line-height: 1.6; }
+    @media (max-width: 620px) {
+      .announcement-feature { margin-right: 12px; margin-left: 12px; }
+      .announcement-list { padding-right: 12px; padding-left: 12px; }
+      .announcement-note { padding-right: 12px; padding-left: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -611,6 +642,7 @@
         <a class="nav-link" data-page="community" href="?page=community"><span class="nav-icon">◎</span><span>Player profiles</span></a>
         <a class="nav-link" data-page="chatroom" href="?page=chatroom"><span class="nav-icon">✉</span><span>Chatroom</span></a>
         <a class="nav-link" data-page="daily-quiz" href="?page=daily-quiz"><span class="nav-icon">?</span><span>Daily quiz</span></a>
+        <a class="nav-link" data-page="announcements" href="?page=announcements"><span class="nav-icon">▤</span><span>Announcements</span></a>
       </nav>
       <div class="sidebar-bottom">
         <div class="online-card">
@@ -643,10 +675,10 @@
               <p class="beat-player-status" id="beatStatus" role="status" aria-live="polite">Beat is off. Press Play when you want music.</p>
             </div>
           </details>
-          <div class="profile">
+          <a class="profile" href="?page=community" aria-label="Open player profiles">
             <span class="avatar">JM</span>
             <span class="profile-copy"><span class="profile-name">Jordan M.</span><span class="profile-rank">Pro Division · #284</span></span>
-          </div>
+          </a>
         </div>
       </header>
 
@@ -667,7 +699,7 @@
               <div class="auth-landing-copy">Sign in with your username or email, or create an account with an email, username, and country. You can browse as a guest, but member profiles are only available after sign-in.</div>
             </div>
           </div>
-          <div class="community-notice" id="landingBackendNotice" role="status">Account access is not connected yet. The site owner must configure Supabase before sign-up and log-in will work.</div>
+          <div class="community-notice" id="landingBackendNotice" role="status">Sign-up requires an email you can verify. Confirm your email before signing in; guest browsing is also available.</div>
           <div class="community-mode-switch" role="group" aria-label="Account action">
             <button class="button-secondary selected" id="landingSignInMode" type="button">Log in</button>
             <button class="button-secondary" id="landingSignUpMode" type="button">Sign up</button>
@@ -894,6 +926,42 @@
             <p class="demo-note" id="quizStorageStatus" role="status" aria-live="polite">A completed daily quiz can’t be replayed on this browser today.</p>
           </div>
         </section>
+        <section class="panel" id="announcementsPage" aria-labelledby="announcementsTitle">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title" id="announcementsTitle">Touchline announcements <span class="rank-tag">UPDATES</span></div>
+              <div class="announcement-summary">Product news and community updates from Touchline.</div>
+            </div>
+          </div>
+          <article class="announcement-feature">
+            <div class="announcement-feature-meta">
+              <span class="announcement-label">FEATURE DROP</span>
+              <time datetime="2026-12-02">December 2, 2026</time>
+            </div>
+            <h2>Username sign-in is here</h2>
+            <p>Create an account with a username, country, and email you can verify. After confirming your email, sign in with either your username or email address.</p>
+          </article>
+          <div class="announcement-list" aria-label="Recent announcements">
+            <article class="announcement-card">
+              <div class="announcement-card-meta">
+                <span class="announcement-label">PLAYER PROFILES</span>
+                <time datetime="2026-12-02">December 2, 2026</time>
+              </div>
+              <h2>Share your squad on your terms</h2>
+              <p>Signed-in members can share a formation. Phone number, FC Mobile UID, and squad screenshot stay private unless you choose to make them visible.</p>
+            </article>
+            <article class="announcement-card">
+              <div class="announcement-card-meta">
+                <span class="announcement-label">COMMUNITY TOOLS</span>
+                <time datetime="2026-12-02">December 2, 2026</time>
+              </div>
+              <h2>More ways to play together</h2>
+              <p>Try the daily quiz, compare player cards, browse challenges, and explore community tournaments from the Touchline menu.</p>
+            </article>
+          </div>
+          <p class="announcement-note">These are Touchline product updates, not official EA SPORTS FC Mobile news or event announcements.</p>
+        </section>
+        
         <section class="panel community-profile-panel" id="communityProfilesPage" aria-labelledby="communityProfilesTitle">
           <div class="panel-head">
             <div>
@@ -1080,7 +1148,8 @@
       "squad-rating": { crumb: "Squad Rating", eyebrow: "Squad Lab", title: "Rate your squad", copy: "Upload a squad screenshot to try the rating demo." },
       community: { crumb: "Player Profiles", eyebrow: "Community", title: "Player profiles", copy: "Share your formation with the community and choose whether to show your phone number." },
       chatroom: { crumb: "Chatroom", eyebrow: "Community", title: "Community chatroom", copy: "Try a local preview of the Touchline chat experience." },
-      "daily-quiz": { crumb: "Daily Quiz", eyebrow: "Daily Challenge", title: "Take today’s quiz", copy: "Answer a quick FC Mobile question and keep your streak going." }
+      "daily-quiz": { crumb: "Daily Quiz", eyebrow: "Daily Challenge", title: "Take today’s quiz", copy: "Answer a quick FC Mobile question and keep your streak going." },
+      announcements: { crumb: "Announcements", eyebrow: "Touchline Bulletin", title: "The latest from Touchline", copy: "Product news and community updates." }
     };
     const requestedPageValue = new URLSearchParams(window.location.search).get("page");
     const requestedPage = Object.prototype.hasOwnProperty.call(pageCopy, requestedPageValue) ? requestedPageValue : null;
