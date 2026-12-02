@@ -353,10 +353,13 @@
     .upload-trigger { margin-top: 7px; padding: 0; border: 0; background: transparent; color: var(--lime); font-size: 9px; font-weight: 800; cursor: pointer; }
     .upload-preview { display: none; max-width: 100%; max-height: 120px; border-radius: 7px; object-fit: contain; }
     .evaluate-button { width: 100%; margin-top: 10px; }
+    .evaluate-button:disabled { cursor: not-allowed; opacity: .55; }
     .evaluation-result { display: none; margin-top: 10px; padding: 9px 10px; border: 1px solid #3b4930; border-radius: 9px; background: #20271b; }
     .result-top { display: flex; justify-content: space-between; color: #e9eee4; font-size: 9px; font-weight: 700; }
     .result-score { color: var(--lime); font-weight: 900; }
-    .result-copy { margin-top: 4px; color: #aab4a2; font-size: 8px; }
+    .result-copy { margin-top: 4px; color: #aab4a2; font-size: 9px; line-height: 1.6; white-space: pre-wrap; }
+    .gemini-consent { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; color: #aab4a2; font-size: 9px; line-height: 1.55; }
+    .gemini-consent input { flex: 0 0 auto; margin: 2px 0 0; accent-color: var(--lime); }
     .demo-note { margin: 8px 0 0; color: #727c6f; font-size: 8px; text-align: center; }
     .toast {
       position: fixed;
@@ -857,13 +860,17 @@
                 <span class="upload-icon" id="uploadIcon">⇧</span>
                 <img class="upload-preview" id="uploadPreview" alt="Preview of uploaded squad screenshot">
                 <div class="upload-title" id="uploadTitle">Drop your squad screenshot here</div>
-                <div class="upload-hint" id="uploadHint">PNG or JPG · Your image stays in this browser demo</div>
+                <div class="upload-hint" id="uploadHint">PNG, JPG, or WebP · up to 4 MB</div>
                 <button class="upload-trigger" id="uploadTrigger">Choose an image</button>
                 <input id="teamImage" type="file" accept="image/png,image/jpeg,image/webp" hidden>
               </div>
-              <button class="button-primary evaluate-button" id="evaluateButton">✦ &nbsp; Rate my squad</button>
-              <div class="evaluation-result" id="evaluationResult" aria-live="polite"><div class="result-top"><span>Squad chemistry & balance</span><span class="result-score" id="resultScore">— / 100</span></div><div class="result-copy" id="resultCopy">Add a screenshot to see your demo rating.</div></div>
-              <p class="demo-note">Demo only — image analysis and live player data are not connected yet.</p>
+              <label class="gemini-consent" for="geminiConsent">
+                <input id="geminiConsent" type="checkbox">
+                <span>I agree to send this squad screenshot to Google Gemini for analysis. Touchline will not save it.</span>
+              </label>
+              <button class="button-primary evaluate-button" id="evaluateButton" disabled>✦ &nbsp; Analyze with Gemini</button>
+              <div class="evaluation-result" id="evaluationResult" aria-live="polite"><div class="result-top"><span>Gemini squad analysis</span><span class="result-score" id="resultScore">AI</span></div><div class="result-copy" id="resultCopy">Choose a screenshot and consent to send it to Gemini.</div></div>
+              <p class="demo-note">Requires sign-in. Your image is sent to Google only after you opt in and request analysis; Google’s AI privacy terms apply.</p>
             </div>
           </section>
         </div>
@@ -2555,32 +2562,60 @@
     const fileInput = document.getElementById("teamImage");
     const uploadBox = document.getElementById("uploadBox");
     const uploadPreview = document.getElementById("uploadPreview");
+    const geminiConsent = document.getElementById("geminiConsent");
+    const evaluateButton = document.getElementById("evaluateButton");
+    const evaluationResult = document.getElementById("evaluationResult");
+    const resultScore = document.getElementById("resultScore");
+    const resultCopy = document.getElementById("resultCopy");
     let hasImage = false;
+    let selectedSquadFile = null;
+    let selectedSquadDataUrl = "";
     document.getElementById("uploadTrigger").addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", () => {
       const file = fileInput.files && fileInput.files[0];
       if (file) loadImage(file);
     });
     function loadImage(file) {
-      if (!file.type.startsWith("image/")) {
-        showToast("Please choose a PNG, JPG, or WebP image.");
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowedTypes.includes(file.type)) {
+        showToast("Please choose a PNG, JPEG, or WebP image.");
+        return;
+      }
+      if (file.size <= 0 || file.size > 4 * 1024 * 1024) {
+        showToast("Choose an image smaller than 4 MB for Gemini analysis.");
         return;
       }
       const reader = new FileReader();
       reader.addEventListener("load", () => {
-        uploadPreview.src = reader.result;
+        if (typeof reader.result !== "string") {
+          showToast("Couldn't read that image. Please try another file.");
+          return;
+        }
+        selectedSquadFile = file;
+        selectedSquadDataUrl = reader.result;
+        uploadPreview.src = selectedSquadDataUrl;
         uploadPreview.style.display = "block";
         document.getElementById("uploadIcon").style.display = "none";
         document.getElementById("uploadTitle").textContent = file.name;
-        document.getElementById("uploadHint").textContent = "Image loaded locally for this demo.";
+        document.getElementById("uploadHint").textContent = "Image stays local unless you opt in and request analysis.";
         document.getElementById("uploadTrigger").textContent = "Choose a different image";
         uploadBox.classList.add("has-image");
         hasImage = true;
-        document.getElementById("evaluationResult").style.display = "none";
+        evaluateButton.disabled = !geminiConsent.checked;
+        evaluationResult.style.display = "none";
       });
-      reader.addEventListener("error", () => showToast("Couldn't read that image. Please try another file."));
+      reader.addEventListener("error", () => {
+        selectedSquadFile = null;
+        selectedSquadDataUrl = "";
+        hasImage = false;
+        evaluateButton.disabled = true;
+        showToast("Couldn't read that image. Please try another file.");
+      });
       reader.readAsDataURL(file);
     }
+    geminiConsent.addEventListener("change", () => {
+      evaluateButton.disabled = !hasImage || !geminiConsent.checked;
+    });
     ["dragenter", "dragover"].forEach((eventName) => uploadBox.addEventListener(eventName, (event) => {
       event.preventDefault();
       uploadBox.classList.add("dragging");
@@ -2593,23 +2628,54 @@
       const file = event.dataTransfer.files && event.dataTransfer.files[0];
       if (file) loadImage(file);
     });
-    document.getElementById("evaluateButton").addEventListener("click", () => {
-      const result = document.getElementById("evaluationResult");
-      result.style.display = "block";
-      if (!hasImage) {
-        document.getElementById("resultScore").textContent = "— / 100";
-        document.getElementById("resultCopy").textContent = "Choose a squad screenshot first. Real AI analysis isn't connected in this demo.";
-        showToast("Add a squad image to try the demo rating.");
+    evaluateButton.addEventListener("click", async () => {
+      evaluationResult.style.display = "block";
+      if (!selectedSquadFile || !selectedSquadDataUrl || !hasImage) {
+        resultCopy.textContent = "Choose a squad screenshot first.";
         return;
       }
-      const score = 78 + Math.floor(Math.random() * 18);
-      document.getElementById("resultScore").textContent = `${score} / 100`;
-      document.getElementById("resultCopy").textContent = score > 88
-        ? "Strong-looking squad! This sample score is a UI preview, not image analysis."
-        : "Nice foundation. This sample score is a UI preview, not image analysis.";
-      showToast("Demo squad rating generated. AI analysis is not connected yet.");
+      if (!geminiConsent.checked) {
+        resultCopy.textContent = "Consent is required before your screenshot can be sent to Google Gemini.";
+        return;
+      }
+      if (!profileConfig || !profileSession) {
+        resultCopy.textContent = "Sign in to your Touchline account before requesting AI analysis.";
+        return;
+      }
+      const imageData = selectedSquadDataUrl.split(",")[1];
+      if (!imageData) {
+        resultCopy.textContent = "The selected screenshot could not be prepared. Choose it again and retry.";
+        return;
+      }
+      evaluateButton.disabled = true;
+      resultScore.textContent = "…";
+      resultCopy.textContent = "Sending your screenshot to Google Gemini for analysis…";
+      try {
+        const session = await currentProfileSession();
+        const response = await fetch(profileConfig.url + "/functions/v1/gemini-analysis", {
+          method: "POST",
+          headers: {
+            apikey: profileConfig.anonKey,
+            Authorization: "Bearer " + session.accessToken,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ consent: true, mimeType: selectedSquadFile.type, image: imageData })
+        });
+        const payload = await readSupabaseResponse(response);
+        if (!payload || typeof payload.analysis !== "string" || !payload.analysis.trim()) {
+          throw new Error("Gemini returned no analysis. Try a clearer screenshot.");
+        }
+        resultScore.textContent = "Gemini";
+        resultCopy.textContent = payload.analysis;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Squad analysis failed.";
+        resultScore.textContent = "Unavailable";
+        resultCopy.textContent = message;
+        showToast(message);
+      } finally {
+        evaluateButton.disabled = !hasImage || !geminiConsent.checked;
+      }
     });
-
     const beatToggle = document.getElementById("beatToggle");
     const beatVolume = document.getElementById("beatVolume");
     const beatStatus = document.getElementById("beatStatus");
