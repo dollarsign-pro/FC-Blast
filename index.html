@@ -529,9 +529,11 @@
     .community-form { display: grid; gap: 12px; padding: 0 18px 16px; }
     .community-form[hidden] { display: none; }
     .community-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .community-form-grid[hidden] { display: none; }
     .community-form label { display: grid; gap: 5px; color: #c3ccbb; font-size: 9px; font-weight: 700; }
     .community-form input:not([type="checkbox"]) { width: 100%; min-width: 0; padding: 10px; border: 1px solid #30372d; border-radius: 8px; outline: 0; background: #1d221c; color: var(--text); font: inherit; font-size: 11px; }
     .community-form input:focus { border-color: #758b56; }
+    .community-form input[readonly] { color: #9da795; }
     .community-check { display: flex !important; grid-template-columns: auto 1fr; align-items: start; gap: 8px !important; font-weight: 500 !important; line-height: 1.5; }
     .community-check input { margin-top: 1px; accent-color: var(--lime); }
     .community-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -542,6 +544,8 @@
     .community-profile-card h3 { margin: 0; font-size: 12px; }
     .community-profile-card p { margin: 7px 0 0; color: #b7c0b0; font-size: 10px; }
     .community-profile-card .community-phone { color: var(--lime); }
+    .community-squad-image { display: block; width: 100%; max-height: 240px; margin-top: 10px; border: 1px solid #30372d; border-radius: 8px; object-fit: contain; background: #10130f; }
+    .community-squad-preview { max-width: 220px; max-height: 160px; border: 1px solid #30372d; border-radius: 8px; object-fit: contain; }
     @media (max-width: 620px) {
       .community-form-grid { grid-template-columns: 1fr; }
       .community-form, .community-notice { margin-right: 12px; margin-left: 12px; }
@@ -660,7 +664,7 @@
           <div class="panel-head">
             <div>
               <div class="panel-title" id="authLandingTitle">Welcome to Touchline</div>
-              <div class="auth-landing-copy">Sign in or create an account to join the community. You can browse as a guest, but member profiles are only available after sign-in.</div>
+              <div class="auth-landing-copy">Sign in with your email, or create an account with an email, username, and country. You can browse as a guest, but member profiles are only available after sign-in.</div>
             </div>
           </div>
           <div class="community-notice" id="landingBackendNotice" role="status">Account access is not connected yet. The site owner must configure Supabase before sign-up and log-in will work.</div>
@@ -669,6 +673,14 @@
             <button class="button-secondary" id="landingSignUpMode" type="button">Sign up</button>
           </div>
           <form class="community-form" id="landingAuthForm">
+            <div class="community-form-grid" id="landingSignupFields" hidden>
+              <label for="landingUsername">Username
+                <input id="landingUsername" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}">
+              </label>
+              <label for="landingCountry">Country
+                <input id="landingCountry" type="text" autocomplete="country-name" minlength="2" maxlength="56">
+              </label>
+            </div>
             <div class="community-form-grid">
               <label for="landingEmail">Email
                 <input id="landingEmail" type="email" autocomplete="email" maxlength="254" required>
@@ -886,13 +898,13 @@
           <div class="panel-head">
             <div>
               <div class="panel-title" id="communityProfilesTitle">Player profiles <span class="rank-tag">SIGNED-IN ONLY</span></div>
-              <div class="community-profile-copy">Share your formation with signed-in members. Your phone number stays private unless you explicitly make it visible.</div>
+              <div class="community-profile-copy">Share your squad with signed-in members. Email and country stay private; phone, FC Mobile UID, and screenshot are shared only if you opt in.</div>
             </div>
           </div>
-          <div class="community-notice">Only enter your own details. Formation and display name are visible to signed-in members after saving. Phone numbers are stored separately and remain visible only to you unless you opt in. Never use a Supabase service-role key here.</div>
+          <div class="community-notice">Only enter your own details. Email and country are private to you. Display name and formation are visible to signed-in members after saving; phone number, FC Mobile UID, and squad screenshot remain private unless you opt in. Never use a Supabase service-role key here.</div>
           <details class="community-form" id="profileSetupPanel" open>
             <summary>Connect the shared Supabase database</summary>
-            <p class="community-profile-copy">Create a Supabase project and run the <a href="supabase-schema.sql" target="_blank" rel="noopener noreferrer">profile table and security setup</a> in its SQL Editor. For a published site, set its URL and public anon/publishable key in <code>supabase-config.js</code> so all visitors use the same project, then set the Supabase Site URL and allowed redirect URL to your HTTPS domain. This form is only for this browser. Never use a service-role key.</p>
+            <p class="community-profile-copy">Run the updated <a href="supabase-schema.sql" target="_blank" rel="noopener noreferrer">profile and security setup</a> in the Supabase SQL Editor to add private account details and opt-in squad-image storage. For a published site, set its URL and public anon/publishable key in <code>supabase-config.js</code> so all visitors use the same project, then set the Supabase Site URL and allowed redirect URL to your HTTPS domain. This form is only for this browser. Never use a service-role key.</p>
             <form id="profileConfigForm">
               <div class="community-form-grid">
                 <label for="profileSupabaseUrl">Project URL
@@ -915,6 +927,14 @@
               <button class="button-secondary" id="profileSignUpMode" type="button">Create account</button>
             </div>
             <form class="community-form" id="profileAuthForm">
+              <div class="community-form-grid" id="profileSignupFields" hidden>
+                <label for="profileSignupUsername">Username
+                  <input id="profileSignupUsername" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}">
+                </label>
+                <label for="profileSignupCountry">Country
+                  <input id="profileSignupCountry" type="text" autocomplete="country-name" minlength="2" maxlength="56">
+                </label>
+              </div>
               <div class="community-form-grid">
                 <label for="profileEmail">Email
                   <input id="profileEmail" type="email" autocomplete="email" maxlength="254" required>
@@ -934,6 +954,15 @@
             </div>
             <form class="community-form" id="communityProfileForm">
               <div class="community-form-grid">
+                <label for="communityEmail">Email (private)
+                  <input id="communityEmail" type="email" autocomplete="email" readonly>
+                </label>
+                <label for="communityUsername">Username
+                  <input id="communityUsername" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required>
+                </label>
+                <label for="communityCountry">Country (private)
+                  <input id="communityCountry" type="text" autocomplete="country-name" minlength="2" maxlength="56" required>
+                </label>
                 <label for="communityDisplayName">Display name
                   <input id="communityDisplayName" type="text" maxlength="32" autocomplete="nickname" required>
                 </label>
@@ -943,11 +972,26 @@
                 <label for="communityPhone">Phone number (optional)
                   <input id="communityPhone" type="tel" maxlength="32" autocomplete="tel" placeholder="+1 555 0100">
                 </label>
+                <label for="communityFcUid">FC Mobile username / UID (optional)
+                  <input id="communityFcUid" type="text" maxlength="64" autocomplete="off">
+                </label>
+                <label for="communitySquadImage">Squad screenshot (PNG, JPEG, or WebP; up to 5 MB)
+                  <input id="communitySquadImage" type="file" accept="image/png,image/jpeg,image/webp">
+                </label>
               </div>
               <label class="community-check" for="communityPhonePublic">
                 <input id="communityPhonePublic" type="checkbox">
                 <span>Show my phone number to other signed-in members. Leave unchecked to keep it private.</span>
               </label>
+              <label class="community-check" for="communityGameDetailsPublic">
+                <input id="communityGameDetailsPublic" type="checkbox">
+                <span>Show my FC Mobile UID and squad screenshot to other signed-in members. Leave unchecked to keep them private.</span>
+              </label>
+              <label class="community-check" for="communitySquadRemove">
+                <input id="communitySquadRemove" type="checkbox">
+                <span>Remove my saved squad screenshot when I save this profile.</span>
+              </label>
+              <img class="community-squad-preview" id="communitySquadPreview" alt="Your saved squad screenshot" hidden>
               <div class="community-form-actions">
                 <button class="button-primary" type="submit">Save my profile</button>
                 <button class="button-secondary" id="communityProfileRemove" type="button">Remove my profile</button>
@@ -957,7 +1001,7 @@
             </form>
             <div class="panel-head">
               <div class="panel-title">Community directory</div>
-              <div class="community-profile-copy">Visible to signed-in members only. Only opted-in phone numbers appear.</div>
+              <div class="community-profile-copy">Visible to signed-in members only. Phone numbers, FC Mobile UIDs, and squad screenshots appear only when their owner opts in.</div>
             </div>
             <p class="community-form-status" id="communityDirectoryStatus" role="status" aria-live="polite"></p>
             <div class="community-directory" id="communityProfileDirectory"></div>
@@ -969,7 +1013,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="supabase-config.js?v=1"></script>
+  <script src="supabase-config.js"></script>
   <script>
     const profileConfigStorageKey = "touchline-supabase-config-v1";
     const profileSessionStorageKey = "touchline-supabase-session-v1";
@@ -1155,6 +1199,10 @@
     const landingBackendNotice = document.getElementById("landingBackendNotice");
     const profileStatus = document.getElementById("communityProfileStatus");
     const directoryStatus = document.getElementById("communityDirectoryStatus");
+    const squadStorageBucket = "touchline-squads";
+    const directoryImageUrls = new Set();
+    let ownerSquadPreviewUrl = "";
+    let savedSquadImagePath = null;
     let profileConfig = null;
     let profileSession = null;
     let profileAuthMode = "signin";
@@ -1213,7 +1261,8 @@
           const savedSession = JSON.parse(serializedSession);
           if (!savedSession || typeof savedSession.userId !== "string" ||
               typeof savedSession.accessToken !== "string" || typeof savedSession.refreshToken !== "string" ||
-              typeof savedSession.expiresAt !== "number" || savedSession.projectUrl !== (profileConfig && profileConfig.url)) {
+              typeof savedSession.expiresAt !== "number" || typeof savedSession.emailConfirmedAt !== "string" ||
+              savedSession.projectUrl !== (profileConfig && profileConfig.url)) {
             throw new Error("Saved sign-in data is invalid. Sign in again.");
           }
           profileSession = savedSession;
@@ -1263,10 +1312,20 @@
           typeof authResponse.access_token !== "string" || typeof authResponse.refresh_token !== "string") {
         throw new Error("Supabase did not return a complete sign-in session.");
       }
+      if (typeof authResponse.user.email_confirmed_at !== "string" || !authResponse.user.email_confirmed_at) {
+        throw new Error("Confirm your email address before signing in. Check your inbox for the confirmation link.");
+      }
       const expiresIn = Number(authResponse.expires_in);
       const nextSession = {
         userId: authResponse.user.id,
         email: typeof authResponse.user.email === "string" ? authResponse.user.email : "",
+        username: authResponse.user.user_metadata && typeof authResponse.user.user_metadata.username === "string"
+          ? authResponse.user.user_metadata.username
+          : "",
+        country: authResponse.user.user_metadata && typeof authResponse.user.user_metadata.country === "string"
+          ? authResponse.user.user_metadata.country
+          : "",
+        emailConfirmedAt: authResponse.user.email_confirmed_at,
         projectUrl: profileConfig.url,
         accessToken: authResponse.access_token,
         refreshToken: authResponse.refresh_token,
@@ -1305,13 +1364,88 @@
       });
       return readSupabaseResponse(response);
     }
+    function encodeStoragePath(path) {
+      return path.split("/").map((part) => encodeURIComponent(part)).join("/");
+    }
+    async function uploadSquadImage(file) {
+      const session = await currentProfileSession();
+      const allowedTypes = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+      const extension = allowedTypes[file.type];
+      if (!extension) throw new Error("Choose a PNG, JPEG, or WebP squad screenshot.");
+      if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+        throw new Error("Squad screenshots must be between 1 byte and 5 MB.");
+      }
+      if (!window.crypto || typeof window.crypto.randomUUID !== "function") {
+        throw new Error("This browser cannot create a secure upload name. Update your browser and retry.");
+      }
+      const path = `${session.userId}/${window.crypto.randomUUID()}.${extension}`;
+      const response = await fetch(
+        `${profileConfig.url}/storage/v1/object/${squadStorageBucket}/${encodeStoragePath(path)}`,
+        {
+          method: "POST",
+          headers: {
+            apikey: profileConfig.anonKey,
+            Authorization: `Bearer ${session.accessToken}`,
+            "Content-Type": file.type,
+            "x-upsert": "false"
+          },
+          body: file
+        }
+      );
+      await readSupabaseResponse(response);
+      return path;
+    }
+    async function loadSquadImage(path) {
+      const session = await currentProfileSession();
+      const response = await fetch(
+        `${profileConfig.url}/storage/v1/object/authenticated/${squadStorageBucket}/${encodeStoragePath(path)}`,
+        {
+          headers: {
+            apikey: profileConfig.anonKey,
+            Authorization: `Bearer ${session.accessToken}`
+          }
+        }
+      );
+      if (!response.ok) await readSupabaseResponse(response);
+      return URL.createObjectURL(await response.blob());
+    }
+    async function deleteSquadImage(path) {
+      const session = await currentProfileSession();
+      const response = await fetch(`${profileConfig.url}/storage/v1/object/${squadStorageBucket}`, {
+        method: "DELETE",
+        headers: {
+          apikey: profileConfig.anonKey,
+          Authorization: `Bearer ${session.accessToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ prefixes: [path] })
+      });
+      await readSupabaseResponse(response);
+    }
     function clearProfileForm() {
+      document.getElementById("communityEmail").value = "";
+      document.getElementById("communityUsername").value = "";
+      document.getElementById("communityCountry").value = "";
       document.getElementById("communityDisplayName").value = "";
       document.getElementById("communityFormation").value = "";
       document.getElementById("communityPhone").value = "";
       document.getElementById("communityPhonePublic").checked = false;
+      document.getElementById("communityFcUid").value = "";
+      document.getElementById("communitySquadImage").value = "";
+      document.getElementById("communityGameDetailsPublic").checked = false;
+      document.getElementById("communitySquadRemove").checked = false;
+      if (ownerSquadPreviewUrl) URL.revokeObjectURL(ownerSquadPreviewUrl);
+      ownerSquadPreviewUrl = "";
+      document.getElementById("communitySquadPreview").removeAttribute("src");
+      document.getElementById("communitySquadPreview").hidden = true;
+      savedSquadImagePath = null;
     }
-    function appendProfileCard(profile, phoneNumber) {
+    function clearCommunityDirectory() {
+      directoryImageUrls.forEach((url) => URL.revokeObjectURL(url));
+      directoryImageUrls.clear();
+      document.getElementById("communityProfileDirectory").replaceChildren();
+    }
+    function appendProfileCard(profile, phoneNumber, gameDetails) {
       const card = document.createElement("article");
       card.className = "community-profile-card";
       const name = document.createElement("h3");
@@ -1324,6 +1458,33 @@
         phone.className = "community-phone";
         phone.textContent = `Phone: ${phoneNumber}`;
         card.append(phone);
+      }
+      if (gameDetails && gameDetails.fc_mobile_uid) {
+        const uid = document.createElement("p");
+        uid.className = "community-phone";
+        uid.textContent = `FC Mobile UID: ${gameDetails.fc_mobile_uid}`;
+        card.append(uid);
+      }
+      if (gameDetails && gameDetails.squad_image_path) {
+        const image = document.createElement("img");
+        image.className = "community-squad-image";
+        image.alt = `${profile.display_name}'s squad screenshot`;
+        image.src = "";
+        image.dataset.storagePath = gameDetails.squad_image_path;
+        card.append(image);
+        loadSquadImage(gameDetails.squad_image_path).then((imageUrl) => {
+          if (!card.isConnected) {
+            URL.revokeObjectURL(imageUrl);
+            return;
+          }
+          directoryImageUrls.add(imageUrl);
+          image.src = imageUrl;
+        }).catch((error) => {
+          const unavailable = document.createElement("p");
+          const message = error instanceof Error ? error.message : "The opted-in screenshot could not be loaded.";
+          unavailable.textContent = `Squad screenshot unavailable: ${message}`;
+          image.replaceWith(unavailable);
+        });
       }
       document.getElementById("communityProfileDirectory").append(card);
     }
@@ -1341,8 +1502,7 @@
     }
     async function loadCommunityDirectory() {
       directoryStatus.textContent = "Loading signed-in community profiles...";
-      const directory = document.getElementById("communityProfileDirectory");
-      directory.replaceChildren();
+      clearCommunityDirectory();
       try {
         const profiles = await loadAllProfileRows(
           "touchline_profiles",
@@ -1352,13 +1512,22 @@
           "touchline_profile_contacts",
           "?select=user_id,phone_number&is_public=eq.true"
         );
+        const publicGameDetails = await loadAllProfileRows(
+          "touchline_profile_game_details",
+          "?select=user_id,fc_mobile_uid,squad_image_path&is_public=eq.true"
+        );
         const phonesByUser = new Map(publicContacts.map((contact) => [contact.user_id, contact.phone_number]));
-        profiles.forEach((profile) => appendProfileCard(profile, phonesByUser.get(profile.id)));
+        const gameDetailsByUser = new Map(publicGameDetails.map((details) => [details.user_id, details]));
+        profiles.forEach((profile) => appendProfileCard(
+          profile,
+          phonesByUser.get(profile.id),
+          gameDetailsByUser.get(profile.id)
+        ));
         directoryStatus.textContent = profiles.length
-          ? `Showing ${profiles.length} profile${profiles.length === 1 ? "" : "s"}. Phone numbers appear only when their owner opts in.`
+          ? `Showing ${profiles.length} profile${profiles.length === 1 ? "" : "s"}. Phone numbers and FC Mobile details appear only when their owner opts in.`
           : "No shared profiles yet. Save yours to appear in the directory.";
       } catch (error) {
-        directory.replaceChildren();
+        clearCommunityDirectory();
         const message = error instanceof Error ? error.message : "The community directory could not be loaded.";
         directoryStatus.textContent = `Directory unavailable: ${message}`;
       }
@@ -1373,7 +1542,16 @@
         "touchline_profile_contacts",
         `?select=phone_number,is_public&user_id=eq.${encodeURIComponent(session.userId)}&limit=1`
       );
-      if (!Array.isArray(profileRows) || !Array.isArray(contactRows)) {
+      const accountRows = await profileRestRequest(
+        "touchline_member_accounts",
+        `?select=username,country&user_id=eq.${encodeURIComponent(session.userId)}&limit=1`
+      );
+      const gameDetailsRows = await profileRestRequest(
+        "touchline_profile_game_details",
+        `?select=fc_mobile_uid,squad_image_path,is_public&user_id=eq.${encodeURIComponent(session.userId)}&limit=1`
+      );
+      if (!Array.isArray(profileRows) || !Array.isArray(contactRows) ||
+          !Array.isArray(accountRows) || !Array.isArray(gameDetailsRows)) {
         throw new Error("Supabase returned profile data in an unexpected format.");
       }
       if (profileRows[0]) {
@@ -1382,8 +1560,24 @@
       } else {
         clearProfileForm();
       }
+      const account = accountRows[0];
+      document.getElementById("communityEmail").value = session.email;
+      document.getElementById("communityUsername").value = account ? account.username : session.username || "";
+      document.getElementById("communityCountry").value = account ? account.country : session.country || "";
       document.getElementById("communityPhone").value = contactRows[0] ? contactRows[0].phone_number : "";
       document.getElementById("communityPhonePublic").checked = Boolean(contactRows[0] && contactRows[0].is_public);
+      const gameDetails = gameDetailsRows[0];
+      document.getElementById("communityFcUid").value = gameDetails ? gameDetails.fc_mobile_uid || "" : "";
+      document.getElementById("communityGameDetailsPublic").checked = Boolean(gameDetails && gameDetails.is_public);
+      savedSquadImagePath = gameDetails ? gameDetails.squad_image_path : null;
+      if (savedSquadImagePath) {
+        const previewUrl = await loadSquadImage(savedSquadImagePath);
+        if (ownerSquadPreviewUrl) URL.revokeObjectURL(ownerSquadPreviewUrl);
+        ownerSquadPreviewUrl = previewUrl;
+        const preview = document.getElementById("communitySquadPreview");
+        preview.src = previewUrl;
+        preview.hidden = false;
+      }
     }
     async function loadSignedInProfileData() {
       try {
@@ -1404,7 +1598,17 @@
       document.getElementById("landingAuthSubmit").textContent = isSignUp ? "Sign up" : "Log in";
       document.getElementById("profilePassword").autocomplete = isSignUp ? "new-password" : "current-password";
       document.getElementById("landingPassword").autocomplete = isSignUp ? "new-password" : "current-password";
-      const modeHelp = isSignUp ? "Use an email you can verify. Supabase may require email confirmation." : "Enter your email and password to continue.";
+      ["profileSignupFields", "landingSignupFields"].forEach((id) => {
+        const fields = document.getElementById(id);
+        fields.hidden = !isSignUp;
+        fields.querySelectorAll("input").forEach((input) => {
+          input.disabled = !isSignUp;
+          input.required = isSignUp;
+        });
+      });
+      const modeHelp = isSignUp
+        ? "Create your account with an email you can verify. You must confirm it before signing in."
+        : "Enter your email and password to continue.";
       profileAuthStatus.textContent = profileConfig ? modeHelp : "Sign-up and log-in are unavailable until the site owner configures Supabase.";
       landingAuthStatus.textContent = profileConfig ? modeHelp : "Sign-up and log-in are unavailable until the site owner configures Supabase.";
     }
@@ -1412,6 +1616,7 @@
     document.getElementById("profileSignUpMode").addEventListener("click", () => setProfileAuthMode("signup"));
     document.getElementById("landingSignInMode").addEventListener("click", () => setProfileAuthMode("signin"));
     document.getElementById("landingSignUpMode").addEventListener("click", () => setProfileAuthMode("signup"));
+    setProfileAuthMode("signin");
     document.getElementById("profileConfigForm").addEventListener("submit", (event) => {
       event.preventDefault();
       try {
@@ -1465,11 +1670,25 @@
         window.location.href = targetUrl;
       }
     }
-    async function submitProfileAuth(email, password, statusElement, redirectAfterSignIn) {
+    async function submitProfileAuth(email, password, username, country, statusElement, redirectAfterSignIn) {
+      if (profileAuthMode === "signup") {
+        const normalizedUsername = username.trim();
+        const normalizedCountry = country.trim();
+        if (!/^[A-Za-z0-9_]{3,24}$/.test(normalizedUsername)) {
+          statusElement.textContent = "Choose a username with 3–24 letters, numbers, or underscores.";
+          return;
+        }
+        if (normalizedCountry.length < 2 || normalizedCountry.length > 56) {
+          statusElement.textContent = "Enter your country (2–56 characters).";
+          return;
+        }
+        username = normalizedUsername;
+        country = normalizedCountry;
+      }
       statusElement.textContent = profileAuthMode === "signup" ? "Creating account..." : "Signing in...";
       try {
         const response = profileAuthMode === "signup"
-          ? await profileAuthRequest("signup", { email, password })
+          ? await profileAuthRequest("signup", { email, password, data: { username, country } })
           : await profileAuthRequest("token?grant_type=password", { email, password });
         if (!response || !response.access_token) {
           if (profileAuthMode === "signup" && response && response.user) {
@@ -1497,6 +1716,8 @@
       await submitProfileAuth(
         document.getElementById("profileEmail").value.trim(),
         document.getElementById("profilePassword").value,
+        document.getElementById("profileSignupUsername").value,
+        document.getElementById("profileSignupCountry").value,
         profileAuthStatus,
         false
       );
@@ -1506,6 +1727,8 @@
       await submitProfileAuth(
         document.getElementById("landingEmail").value.trim(),
         document.getElementById("landingPassword").value,
+        document.getElementById("landingUsername").value,
+        document.getElementById("landingCountry").value,
         landingAuthStatus,
         true
       );
@@ -1519,14 +1742,47 @@
         landingAuthStatus.textContent = `Guest preview unavailable: ${message}`;
       }
     });
+    document.getElementById("communitySquadImage").addEventListener("change", (event) => {
+      const file = event.currentTarget.files && event.currentTarget.files[0];
+      if (!file) return;
+      if (ownerSquadPreviewUrl) URL.revokeObjectURL(ownerSquadPreviewUrl);
+      ownerSquadPreviewUrl = URL.createObjectURL(file);
+      const preview = document.getElementById("communitySquadPreview");
+      preview.src = ownerSquadPreviewUrl;
+      preview.hidden = false;
+      document.getElementById("communitySquadRemove").checked = false;
+    });
+    document.getElementById("communitySquadRemove").addEventListener("change", (event) => {
+      if (!event.currentTarget.checked) return;
+      document.getElementById("communitySquadImage").value = "";
+      document.getElementById("communitySquadPreview").hidden = true;
+    });
     document.getElementById("communityProfileForm").addEventListener("submit", async (event) => {
       event.preventDefault();
+      const username = document.getElementById("communityUsername").value.trim();
+      const country = document.getElementById("communityCountry").value.trim();
       const displayName = document.getElementById("communityDisplayName").value.trim();
       const formation = document.getElementById("communityFormation").value.trim();
       const phoneNumber = document.getElementById("communityPhone").value.trim();
       const phoneIsPublic = document.getElementById("communityPhonePublic").checked;
+      const fcMobileUid = document.getElementById("communityFcUid").value.trim();
+      const gameDetailsArePublic = document.getElementById("communityGameDetailsPublic").checked;
+      const imageFile = document.getElementById("communitySquadImage").files[0] || null;
+      const removeImage = document.getElementById("communitySquadRemove").checked;
+      if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) {
+        profileStatus.textContent = "Choose a username with 3–24 letters, numbers, or underscores.";
+        return;
+      }
+      if (country.length < 2 || country.length > 56) {
+        profileStatus.textContent = "Enter your country (2–56 characters).";
+        return;
+      }
       if (!displayName || displayName.length > 32 || !formation || formation.length > 24) {
         profileStatus.textContent = "Enter a display name (1–32 characters) and formation (1–24 characters).";
+        return;
+      }
+      if (fcMobileUid.length > 64) {
+        profileStatus.textContent = "Keep your FC Mobile username or UID to 64 characters or fewer.";
         return;
       }
       if (phoneNumber && !/^\+?[0-9][0-9 ()-]{5,30}$/.test(phoneNumber)) {
@@ -1537,13 +1793,35 @@
         profileStatus.textContent = "Enter your phone number before choosing to show it to members.";
         return;
       }
+      if (imageFile && removeImage) {
+        profileStatus.textContent = "Choose a new screenshot or remove the saved one, not both.";
+        return;
+      }
+      if (gameDetailsArePublic && !fcMobileUid && !imageFile && !savedSquadImagePath) {
+        profileStatus.textContent = "Add an FC Mobile UID or squad screenshot before choosing to show game details.";
+        return;
+      }
+      let uploadedImagePath = null;
+      const previousImagePath = savedSquadImagePath;
+      let nextImagePath = previousImagePath;
       profileStatus.textContent = "Saving your profile...";
       try {
         const session = await currentProfileSession();
+        if (imageFile) {
+          uploadedImagePath = await uploadSquadImage(imageFile);
+          nextImagePath = uploadedImagePath;
+        } else if (removeImage) {
+          nextImagePath = null;
+        }
         await profileRestRequest("touchline_profiles?on_conflict=id", "", {
           method: "POST",
           prefer: "resolution=merge-duplicates,return=minimal",
           body: { id: session.userId, display_name: displayName, formation }
+        });
+        await profileRestRequest("touchline_member_accounts?on_conflict=user_id", "", {
+          method: "POST",
+          prefer: "resolution=merge-duplicates,return=minimal",
+          body: { user_id: session.userId, username, country }
         });
         if (phoneNumber) {
           await profileRestRequest("touchline_profile_contacts?on_conflict=user_id", "", {
@@ -1558,16 +1836,61 @@
             { method: "DELETE" }
           );
         }
-        profileStatus.textContent = "Profile saved. Formation is visible to signed-in members; phone visibility follows your opt-in setting.";
+        if (fcMobileUid || nextImagePath) {
+          await profileRestRequest("touchline_profile_game_details?on_conflict=user_id", "", {
+            method: "POST",
+            prefer: "resolution=merge-duplicates,return=minimal",
+            body: {
+              user_id: session.userId,
+              fc_mobile_uid: fcMobileUid || null,
+              squad_image_path: nextImagePath,
+              is_public: gameDetailsArePublic
+            }
+          });
+        } else {
+          await profileRestRequest(
+            "touchline_profile_game_details",
+            `?user_id=eq.${encodeURIComponent(session.userId)}`,
+            { method: "DELETE" }
+          );
+        }
+        savedSquadImagePath = nextImagePath;
+        uploadedImagePath = null;
+        let cleanupNotice = "";
+        if (previousImagePath && previousImagePath !== nextImagePath) {
+          try {
+            await deleteSquadImage(previousImagePath);
+          } catch (cleanupError) {
+            const cleanupMessage = cleanupError instanceof Error ? cleanupError.message : "The old screenshot could not be removed.";
+            cleanupNotice = ` The previous screenshot could not be removed from private storage: ${cleanupMessage}`;
+          }
+        }
+        if (removeImage) {
+          if (ownerSquadPreviewUrl) URL.revokeObjectURL(ownerSquadPreviewUrl);
+          ownerSquadPreviewUrl = "";
+          document.getElementById("communitySquadPreview").removeAttribute("src");
+          document.getElementById("communitySquadPreview").hidden = true;
+          document.getElementById("communitySquadRemove").checked = false;
+        }
+        profileStatus.textContent = `Profile saved. Email and country remain private; phone and FC Mobile details follow your opt-in settings.${cleanupNotice}`;
         await loadCommunityDirectory();
       } catch (error) {
         const message = error instanceof Error ? error.message : "Your profile could not be saved.";
+        if (uploadedImagePath) {
+          try {
+            await deleteSquadImage(uploadedImagePath);
+          } catch (cleanupError) {
+            const cleanupMessage = cleanupError instanceof Error ? cleanupError.message : "The new screenshot cleanup failed.";
+            profileStatus.textContent = `Profile save failed: ${message}. The unused screenshot upload could not be removed: ${cleanupMessage}`;
+            return;
+          }
+        }
         profileStatus.textContent = `Profile save failed. Your previous profile or phone visibility may remain until a save succeeds; retry before assuming changes applied. ${message}`;
       }
     });
     document.getElementById("communityProfileRefresh").addEventListener("click", loadCommunityDirectory);
     document.getElementById("communityProfileRemove").addEventListener("click", async () => {
-      if (!window.confirm("Remove your formation and phone number from the community directory? Your account will remain.")) return;
+      if (!window.confirm("Remove your community profile, phone number, FC Mobile details, and squad screenshot? Your account will remain.")) return;
       try {
         const session = await currentProfileSession();
         await profileRestRequest(
@@ -1575,8 +1898,17 @@
           `?id=eq.${encodeURIComponent(session.userId)}`,
           { method: "DELETE" }
         );
-        clearProfileForm();
-        profileStatus.textContent = "Your profile and phone number have been removed from the directory. Your account remains.";
+        let cleanupNotice = "";
+        if (savedSquadImagePath) {
+          try {
+            await deleteSquadImage(savedSquadImagePath);
+          } catch (cleanupError) {
+            const cleanupMessage = cleanupError instanceof Error ? cleanupError.message : "The screenshot could not be deleted.";
+            cleanupNotice = ` The screenshot row is gone but its private storage object could not be deleted: ${cleanupMessage}`;
+          }
+        }
+        await loadMyCommunityProfile();
+        profileStatus.textContent = `Your community profile and uploaded details have been removed. Your account remains.${cleanupNotice}`;
         await loadCommunityDirectory();
       } catch (error) {
         const message = error instanceof Error ? error.message : "Your profile could not be removed.";
@@ -1599,7 +1931,7 @@
       updateProfilePanels();
       clearProfileForm();
       directoryStatus.textContent = "Sign in to view community profiles.";
-      document.getElementById("communityProfileDirectory").replaceChildren();
+      clearCommunityDirectory();
       profileAuthStatus.textContent = signOutMessage;
       window.location.href = "?page=auth";
     });
