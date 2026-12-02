@@ -664,7 +664,7 @@
           <div class="panel-head">
             <div>
               <div class="panel-title" id="authLandingTitle">Welcome to Touchline</div>
-              <div class="auth-landing-copy">Sign in with your email, or create an account with an email, username, and country. You can browse as a guest, but member profiles are only available after sign-in.</div>
+              <div class="auth-landing-copy">Sign in with your username or email, or create an account with an email, username, and country. You can browse as a guest, but member profiles are only available after sign-in.</div>
             </div>
           </div>
           <div class="community-notice" id="landingBackendNotice" role="status">Account access is not connected yet. The site owner must configure Supabase before sign-up and log-in will work.</div>
@@ -1234,7 +1234,7 @@
       } else if (!landingAuthStatus.textContent || landingAuthStatus.textContent.includes("unavailable until")) {
         landingAuthStatus.textContent = profileAuthMode === "signup"
           ? "Create your account with an email you can verify. You must confirm it before signing in."
-          : "Enter your email and password to continue.";
+          : "Enter your username or email and password to continue.";
       }
       if (hasSession) {
         document.getElementById("profileSignedInAs").textContent = `Signed in as ${profileSession.email || "Touchline member"}.`;
@@ -1302,7 +1302,7 @@
       requireSecureSiteOrigin();
       const headers = { apikey: profileConfig.anonKey, "Content-Type": "application/json" };
       if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-      const response = await fetch(`${profileConfig.url}/auth/v1/${path}`, {
+      const authUrl = path === "username-auth"         ? `${profileConfig.url}/functions/v1/username-auth`         : `${profileConfig.url}/auth/v1/${path}`;       const response = await fetch(authUrl, {
         method: "POST",
         headers,
         body: JSON.stringify(body)
@@ -1599,7 +1599,7 @@
       document.getElementById("profileAuthSubmit").textContent = isSignUp ? "Create account" : "Sign in";
       document.getElementById("landingAuthSubmit").textContent = isSignUp ? "Sign up" : "Log in";
       document.getElementById("profilePassword").autocomplete = isSignUp ? "new-password" : "current-password";
-      document.getElementById("landingPassword").autocomplete = isSignUp ? "new-password" : "current-password";
+      document.getElementById("landingPassword").autocomplete = isSignUp ? "new-password" : "current-password";       ["profileEmail", "landingEmail"].forEach((id) => { const input = document.getElementById(id); input.type = isSignUp ? "email" : "text"; input.autocomplete = isSignUp ? "email" : "username"; input.placeholder = isSignUp ? "" : "Username or email"; input.closest("label").firstChild.textContent = isSignUp ? "Email" : "Username or email"; });
       ["profileSignupFields", "landingSignupFields"].forEach((id) => {
         const fields = document.getElementById(id);
         fields.hidden = !isSignUp;
@@ -1610,7 +1610,7 @@
       });
       const modeHelp = isSignUp
         ? "Create your account with an email you can verify. You must confirm it before signing in."
-        : "Enter your email and password to continue.";
+        : "Enter your username or email and password to continue.";
       profileAuthStatus.textContent = profileConfig ? modeHelp : "Sign-up and log-in are unavailable until the site owner configures Supabase.";
       landingAuthStatus.textContent = profileConfig ? modeHelp : "Sign-up and log-in are unavailable until the site owner configures Supabase.";
     }
@@ -1672,7 +1672,7 @@
         window.location.href = targetUrl;
       }
     }
-    async function submitProfileAuth(email, password, username, country, statusElement, redirectAfterSignIn) {
+    async function submitProfileAuth(identifier, password, username, country, statusElement, redirectAfterSignIn) {
       if (profileAuthMode === "signup") {
         const normalizedUsername = username.trim();
         const normalizedCountry = country.trim();
@@ -1690,8 +1690,8 @@
       statusElement.textContent = profileAuthMode === "signup" ? "Creating account..." : "Signing in...";
       try {
         const response = profileAuthMode === "signup"
-          ? await profileAuthRequest("signup", { email, password, data: { username, country } })
-          : await profileAuthRequest("token?grant_type=password", { email, password });
+          ? await profileAuthRequest("signup", { email: identifier, password, data: { username, country } })
+          : await profileAuthRequest("username-auth", { identifier: identifier.trim(), password });
         if (!response || !response.access_token) {
           if (profileAuthMode === "signup" && response && response.user) {
             statusElement.textContent = "Account created. Check your email to confirm it, then sign in.";
