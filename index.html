@@ -1231,8 +1231,10 @@
       });
       if (!profileConfig) {
         landingAuthStatus.textContent = "Sign-up and log-in are unavailable until the site owner configures Supabase.";
-      } else if (!landingAuthStatus.textContent) {
-        landingAuthStatus.textContent = "Enter your email and password to continue.";
+      } else if (!landingAuthStatus.textContent || landingAuthStatus.textContent.includes("unavailable until")) {
+        landingAuthStatus.textContent = profileAuthMode === "signup"
+          ? "Create your account with an email you can verify. You must confirm it before signing in."
+          : "Enter your email and password to continue.";
       }
       if (hasSession) {
         document.getElementById("profileSignedInAs").textContent = `Signed in as ${profileSession.email || "Touchline member"}.`;
