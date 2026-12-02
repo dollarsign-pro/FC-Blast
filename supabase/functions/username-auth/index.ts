@@ -1,7 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigin = "https://dollarsign-pro.github.io";
-const invalidCredentialsMessage = "Invalid username/email or password.";
+const invalidCredentialsMessage = "Username, country, or password is incorrect.";
+const internalEmailDomain = "members.touchline.invalid";
 const corsHeaders = {
   "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "apikey, authorization, content-type, x-client-info",
@@ -16,8 +17,8 @@ function jsonResponse(body: Record<string, unknown>, status: number): Response {
   });
 }
 
-function normalizeEmail(value: string): string {
-  return value.trim().toLowerCase();
+function internalEmail(username: string): string {
+  return username + "@" + internalEmailDomain;
 }
 
 async function hashClientKey(ipAddress: string, identifier: string): Promise<string> {
@@ -53,13 +54,20 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: "Invalid request." }, 400);
   }
 
-  const identifier = typeof body.identifier === "string" ? body.identifier.trim() : "";
+  const requestedAction = typeof body.action === "string" ? body.action : "";
+  if (requestedAction !== "signup" && requestedAction !== "signin") {
+    return jsonResponse({ error: "Invalid account action." }, 400);
+  }
+  const action = requestedAction;
+  const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
+  const country = typeof body.country === "string" ? body.country.trim() : "";
   const password = typeof body.password === "string" ? body.password : "";
-  const isEmail = identifier.includes("@");
-  if (!identifier || identifier.length > 254 || !password || password.length > 256 ||
-      (!isEmail && !/^[A-Za-z0-9_]{3,24}$/.test(identifier)) ||
-      (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier))) {
-    return jsonResponse({ error: invalidCredentialsMessage }, 400);
+  if (!/^[a-z0-9_]{3,24}$/.test(username) || country.length < 2 || country.length > 56 ||
+      /[\u0000-\u001f]/.test(country) || !password || password.length > 256 ||
+      (action === "signup" && password.length < 8)) {
+    return jsonResponse({ error: action === "signup" && password.length < 8
+      ? "Password must be at least 8 characters."
+      : "Enter a valid username, country, and password." }, 400);
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -67,7 +75,7 @@ Deno.serve(async (request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   if (!supabaseUrl || !serviceRoleKey || !anonKey) {
     console.error("Username auth is missing required Supabase environment variables.");
-    return jsonResponse({ error: "Sign-in is temporarily unavailable." }, 503);
+    return jsonResponse({ error: "Account access is temporarily unavailable." }, 503);
   }
 
   const forwardedAddresses = request.headers.get("x-forwarded-for")?.split(",");
@@ -75,7 +83,7 @@ Deno.serve(async (request) => {
     request.headers.get("x-real-ip") ||
     forwardedAddresses?.[forwardedAddresses.length - 1].trim() ||
     "unknown";
-  const rateLimitKey = await hashClientKey(ipAddress, identifier);
+  const rateLimitKey = await hashClientKey(ipAddress, action + ":" + username);
   const adminClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false }
   });
@@ -89,43 +97,109 @@ Deno.serve(async (request) => {
   );
   if (rateLimitError || typeof allowed !== "boolean") {
     console.error("Username auth rate limit check failed.", rateLimitError?.code || "unknown");
-    return jsonResponse({ error: "Sign-in is temporarily unavailable." }, 503);
+    return jsonResponse({ error: "Account access is temporarily unavailable." }, 503);
   }
   if (!allowed) {
-    return jsonResponse({ error: "Too many sign-in attempts. Try again in 15 minutes." }, 429);
+    return jsonResponse({ error: "Too many account requests. Try again in 15 minutes." }, 429);
   }
 
-  let email = normalizeEmail(identifier);
-  if (!isEmail) {
-    const { data: account, error: accountError } = await adminClient
+  let userId: string;
+  let email: string;
+  if (action === "signup") {
+    const { data: existingAccount, error: usernameError } = await adminClient
       .from("touchline_member_accounts")
       .select("user_id")
-      .eq("username", identifier.toLowerCase())
+      .eq("username", username)
+      .maybeSingle();
+    if (usernameError) {
+      console.error("Username availability lookup failed.", usernameError.code || "unknown");
+      return jsonResponse({ error: "Account access is temporarily unavailable." }, 503);
+    }
+    if (existingAccount) {
+      return jsonResponse({ error: "That username is already taken." }, 409);
+    }
+
+    email = internalEmail(username);
+    const { data: created, error: createError } = await adminClient.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { username, country }
+    });
+    if (createError) {
+      console.error("Username signup failed.", createError.code || createError.status || "unknown");
+      const { data: concurrentAccount, error: concurrentLookupError } = await adminClient
+        .from("touchline_member_accounts")
+        .select("user_id")
+        .eq("username", username)
+        .maybeSingle();
+      if (concurrentLookupError) {
+        console.error("Username conflict lookup failed.", concurrentLookupError.code || "unknown");
+        return jsonResponse({ error: "Account access is temporarily unavailable." }, 503);
+      }
+      if (concurrentAccount || createError.code === "email_exists" || createError.code === "user_already_exists") {
+        return jsonResponse({ error: "That username is already taken." }, 409);
+      }
+      if (createError.code === "weak_password") {
+        return jsonResponse({ error: "Choose a stronger password." }, 400);
+      }
+      return jsonResponse({ error: "Account could not be created. Please try again." }, 400);
+    }
+    if (!created.user || !created.user.id || !created.user.email) {
+      console.error("Username signup returned an incomplete user.");
+      return jsonResponse({ error: "Account could not be created. Please try again." }, 503);
+    }
+    userId = created.user.id;
+    email = created.user.email;
+  } else {
+    const { data: account, error: accountError } = await adminClient
+      .from("touchline_member_accounts")
+      .select("user_id, country")
+      .eq("username", username)
       .maybeSingle();
     if (accountError) {
       console.error("Username lookup failed.", accountError.code || "unknown");
-      return jsonResponse({ error: "Sign-in is temporarily unavailable." }, 503);
+      return jsonResponse({ error: "Account access is temporarily unavailable." }, 503);
     }
-    if (!account) {
+    if (!account || typeof account.country !== "string" ||
+        account.country.trim().toLowerCase() !== country.toLowerCase()) {
       return jsonResponse({ error: invalidCredentialsMessage }, 401);
     }
 
-    const { data: userResult, error: userError } = await adminClient.auth.admin.getUserById(account.user_id);
+    userId = account.user_id;
+    const { data: userResult, error: userError } = await adminClient.auth.admin.getUserById(userId);
     if (userError) {
       if (userError.status === 404) {
         return jsonResponse({ error: invalidCredentialsMessage }, 401);
       }
       console.error("Username account lookup failed.", userError.status || "unknown");
-      return jsonResponse({ error: "Sign-in is temporarily unavailable." }, 503);
+      return jsonResponse({ error: "Account access is temporarily unavailable." }, 503);
     }
-    if (!userResult.user.email) {
+    if (!userResult.user || !userResult.user.email) {
       return jsonResponse({ error: invalidCredentialsMessage }, 401);
     }
-    email = normalizeEmail(userResult.user.email);
+    email = userResult.user.email;
   }
 
-  const { data: authData, error: authError } = await authClient.auth.signInWithPassword({ email, password });
+  let authResult = await authClient.auth.signInWithPassword({ email, password });
+  if (action === "signin" && authResult.error?.code === "email_not_confirmed") {
+    // Upgrade legacy accounts after Supabase verifies the password, without sending email.
+    const { error: confirmationError } = await adminClient.auth.admin.updateUserById(userId, {
+      email_confirm: true
+    });
+    if (confirmationError) {
+      console.error("Legacy account confirmation failed.", confirmationError.code || confirmationError.status || "unknown");
+      return jsonResponse({ error: "Account access is temporarily unavailable." }, 503);
+    }
+    authResult = await authClient.auth.signInWithPassword({ email, password });
+  }
+
+  const { data: authData, error: authError } = authResult;
   if (authError || !authData.session || !authData.user || !authData.user.email_confirmed_at) {
+    if (action === "signup") {
+      console.error("New username account was created but session creation failed.", authError?.code || "missing_session");
+      return jsonResponse({ error: "Account was created, but sign-in failed. Try logging in." }, 503);
+    }
     return jsonResponse({ error: invalidCredentialsMessage }, 401);
   }
 
