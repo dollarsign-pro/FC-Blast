@@ -1769,7 +1769,7 @@
           ? await profileAuthRequest("signup", { email: identifier, password, data: { username, country } })
           : await profileAuthRequest("username-auth", { identifier: identifier.trim(), password });
         if (!response || !response.access_token) {
-          if (profileAuthMode === "signup" && response && response.user) {
+          if (profileAuthMode === "signup" && response && (response.user || (typeof response.id === "string" && typeof response.email === "string"))) {
             statusElement.textContent = "Account created. Check your email to confirm it, then sign in.";
             return;
           }
