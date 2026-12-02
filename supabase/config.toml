@@ -1,2 +1,5 @@
 [functions.username-auth]
 verify_jwt = false
+
+[gemini-analysis]
+verify_jwt = true
